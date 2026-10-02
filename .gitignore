@@ -13,6 +13,9 @@ frontend/.vite/
 # Environment
 .env
 
+# Local development databases
+*.db
+
 # IDE / OS
 .vscode/
 .idea/

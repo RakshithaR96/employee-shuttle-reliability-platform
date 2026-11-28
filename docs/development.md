@@ -8,6 +8,7 @@ python -m venv .venv
 source .venv/bin/activate          # macOS / Linux
 # source .venv/Scripts/activate    # Windows (Git Bash)
 pip install -r requirements-dev.txt
+alembic upgrade head
 uvicorn app.main:app --reload
 ```
 
@@ -61,11 +62,27 @@ docker compose up --build
 
 The database password in `docker-compose.yml` is development-only.
 
-## Database schema
+## Database migrations
 
-Tables are created with `Base.metadata.create_all` on application startup.
-There are no migrations yet, so after changing a model, delete the local SQLite
-file (or recreate the Postgres volume).
+The schema is managed with [Alembic](https://alembic.sqlalchemy.org/). The app
+does not create tables on startup.
+
+```bash
+alembic upgrade head                                 # apply all migrations
+alembic revision --autogenerate -m "add drivers api"  # after changing a model
+alembic downgrade -1                                 # undo the last migration
+alembic current                                      # show the applied revision
+```
+
+After `--autogenerate`, always read the generated file in
+`migrations/versions/` before committing it. `tests/test_migrations.py` fails
+if the models and migrations get out of sync.
+
+The Docker image runs `alembic upgrade head` before starting the API.
+
+**Upgrading an existing local database:** databases created before Alembic was
+added have no migration history. Delete `backend/shuttle_dev.db` (or run
+`docker compose down -v` for Postgres) and run `alembic upgrade head`.
 
 ## Privacy
 

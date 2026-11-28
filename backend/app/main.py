@@ -1,23 +1,14 @@
-from contextlib import asynccontextmanager
-
 from fastapi import FastAPI
 
 from app.api.health import router as health_router
 from app.api.routers.cabs import router as cabs_router
-from app.db.init_db import init_db
 
-
-@asynccontextmanager
-async def lifespan(app: FastAPI):
-    init_db()
-    yield
-
-
+# The database schema is managed by Alembic (`alembic upgrade head`), not
+# created at startup.
 app = FastAPI(
     title="Employee Shuttle Reliability Platform API",
     version="0.2.0",
     description="Privacy-preserving shuttle scheduling and reliability platform.",
-    lifespan=lifespan,
 )
 
 app.include_router(health_router, prefix="/api")

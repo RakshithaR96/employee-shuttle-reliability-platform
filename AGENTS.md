@@ -33,6 +33,8 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 - After any model change: `alembic revision --autogenerate -m "..."`, review the generated file, commit it with the model change. `tests/test_migrations.py` fails if models and migrations drift. Generate against Postgres when possible (SQLite output uses batch ops).
 - `migrations/env.py` uses the app's `engine`, so Alembic follows `DATABASE_URL` exactly like the app.
 - `Base.metadata` has a constraint naming convention (`app/db/base.py`); don't name constraints ad hoc.
+- Time-dependent logic takes `now` from the `utc_now` dependency (`app/core/clock.py`); tests override it via `app.dependency_overrides[utc_now]`. Never call `datetime.now()` inside services.
+- Schedule departure times are wall-clock times in `SERVICE_TIMEZONE` (env, default `Asia/Kolkata`; `tzdata` is a dependency so this works on Windows).
 - All timestamp columns are `DateTime(timezone=True)`; keep new ones the same and store UTC.
 - Tests still build the schema with `Base.metadata.create_all` (fast); the migration tests cover Alembic separately.
 - Backend lint/format is Ruff (`backend/pyproject.toml`). No frontend linter yet. CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `pytest` and `npm run build` on every push to `main` and every PR — run the same locally before pushing.
@@ -41,7 +43,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 
 ## Project shape
 
-- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, routes, schedules; shared `DbSession` dependency in `app/api/deps.py`), SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
+- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, routes, schedules, trips; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
 - `frontend/src`: Vite + React 19 + TS. Single `App.tsx`; still near-scaffold.
 - `docs/`: `architecture.md`, `data-model.md`, `development.md`, `requirements.md`. Executable config beats these if they drift.
 
@@ -59,4 +61,4 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 
 ## Hard constraint
 
-Privacy: **no continuous driver tracking**. Location checks are only allowed as event-based verification (e.g. arrived-at-pickup geofence validation). Don't add streaming location endpoints.
+Privacy: **no continuous driver tracking**. Location checks are only allowed as event-based verification (e.g. arrived-at-pickup geofence validation). Don't add streaming location endpoints. Today the only endpoint that accepts coordinates is `POST /api/trips/{id}/arrive`; coordinates are stored only when inside the geofence.

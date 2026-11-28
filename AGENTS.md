@@ -29,7 +29,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 - `backend/app/db/session.py` defaults `DATABASE_URL` to `sqlite:///./shuttle_dev.db`, resolved against the **current working directory**, not the repo. Running pytest/uvicorn from the repo root creates/uses a root-level `shuttle_dev.db`. Always run backend commands from `backend/`; set `DATABASE_URL` explicitly when targeting Postgres.
 - Tests are isolated: `backend/tests/conftest.py` points `DATABASE_URL` at a throwaway SQLite file before any `app.*` import, and API tests get their requests served through `app.dependency_overrides[get_db]` (a `client` fixture). Tests never touch the dev DB — keep it that way; use unique values (e.g. registration numbers) anyway.
 - Schema is created via `Base.metadata.create_all` in `init_db()` on app startup — no Alembic/migrations yet. Model changes require deleting/recreating the sqlite file.
-- Backend lint/format is Ruff (`backend/pyproject.toml`). No frontend linter or CI yet; verify with `pytest`, `ruff check .` and `npm run build`.
+- Backend lint/format is Ruff (`backend/pyproject.toml`). No frontend linter yet. CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `pytest` and `npm run build` on every push to `main` and every PR — run the same locally before pushing.
 - `requirements.txt` is runtime-only (Docker image); dev/test tools live in `requirements-dev.txt`.
 - `docker-compose.yml` is the only place backend env is wired (`DATABASE_URL` pointed at the `db` service); `.env.example` shows the localhost Postgres URL for host-side runs. Postgres URLs use the psycopg 3 driver: `postgresql+psycopg://...`.
 

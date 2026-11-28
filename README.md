@@ -24,7 +24,11 @@ such as a cab arriving at a pickup point.
 ## Current status
 
 - Health endpoint: `GET /api/health`
-- Cab management API: create, list and fetch cabs (`/api/cabs`)
+- Core resource APIs: create, list and fetch
+  - cabs (`/api/cabs`)
+  - drivers (`/api/drivers`)
+  - routes with pickup geofence radius (`/api/routes`)
+  - schedules linking a route, cab and driver (`/api/schedules?route_id=`)
 - Domain model: employees, drivers, cabs, routes, schedules, trips, trip events
 - Database migrations with Alembic (timezone-aware timestamps)
 - Isolated test database for the API test suite

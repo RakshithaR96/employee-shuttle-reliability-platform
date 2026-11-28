@@ -41,7 +41,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 
 ## Project shape
 
-- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
+- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, routes, schedules; shared `DbSession` dependency in `app/api/deps.py`), SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
 - `frontend/src`: Vite + React 19 + TS. Single `App.tsx`; still near-scaffold.
 - `docs/`: `architecture.md`, `data-model.md`, `development.md`, `requirements.md`. Executable config beats these if they drift.
 

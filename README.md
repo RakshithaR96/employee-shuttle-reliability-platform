@@ -29,6 +29,10 @@ such as a cab arriving at a pickup point.
   - drivers (`/api/drivers`)
   - routes with pickup geofence radius (`/api/routes`)
   - schedules linking a route, cab and driver (`/api/schedules?route_id=`)
+- Trip lifecycle (`/api/trips`): daily trip generation, driver check-in,
+  geofence-verified arrival, departure window enforcement, completion,
+  cancellation, and a per-trip event audit trail
+  ([state machine](docs/architecture.md#trip-state-machine))
 - Domain model: employees, drivers, cabs, routes, schedules, trips, trip events
 - Database migrations with Alembic (timezone-aware timestamps)
 - Isolated test database for the API test suite
@@ -43,6 +47,8 @@ backend/
     api/        # routers (HTTP layer)
     db/         # engine, session, declarative base
     models/     # SQLAlchemy models
+    services/   # domain logic (trip lifecycle, geofence)
+    core/       # settings and clock
     schemas/    # Pydantic request/response schemas
   migrations/   # Alembic migration scripts
   tests/

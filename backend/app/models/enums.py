@@ -29,3 +29,5 @@ class EventType(StrEnum):
     COMPLETED = "completed"
     GPS_VERIFIED = "gps_verified"
     ISSUE_REPORTED = "issue_reported"
+    EARLY_DEPARTURE_ATTEMPT = "early_departure_attempt"
+    CANCELLED = "cancelled"

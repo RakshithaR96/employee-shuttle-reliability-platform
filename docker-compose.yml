@@ -19,6 +19,7 @@ services:
     container_name: shuttle-backend
     environment:
       DATABASE_URL: postgresql+psycopg://shuttle:shuttle_dev_password@db:5432/shuttle
+      SERVICE_TIMEZONE: Asia/Kolkata
     ports: ["8000:8000"]
     depends_on:
       db:

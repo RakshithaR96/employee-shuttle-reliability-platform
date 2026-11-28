@@ -7,12 +7,12 @@
 - **Cab** — vehicle identity, capacity, and active status.
 - **Route** — pickup/destination coordinates and geofence configuration.
 - **Schedule** — operational plan connecting route, cab, driver, direction, and timing rules.
-- **Trip** — one concrete execution of a schedule on a service date.
-- **TripEvent** — operational events such as check-in, arrival, departure, completion, GPS verification, and issue reporting.
+- **Trip** — one concrete execution of a schedule on a service date (a plain `DATE`; unique per schedule per day).
+- **TripEvent** — append-only audit trail: check-in, arrival, departure, completion, cancellation, early-departure attempts, and issue reporting. Extra facts (distance from pickup, minutes early/late, cancel reason) live in `metadata_json`, exposed as `details` in the API.
 
 ## Privacy decision
 
-There is deliberately no driver-location stream. A `TripEvent` may contain coordinates only when a location-sensitive event is explicitly recorded.
+There is deliberately no driver-location stream. A `TripEvent` contains coordinates only for a verified arrival: the single reading sent when the driver taps Arrived, stored only if it is inside the geofence. Rejected readings are not stored.
 
 This allows the platform to verify events such as “cab arrived at the metro pickup point” without retaining a continuous trail of the driver's movements.
 

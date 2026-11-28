@@ -18,7 +18,7 @@ services:
     build: {context: ./backend}
     container_name: shuttle-backend
     environment:
-      DATABASE_URL: postgresql://shuttle:shuttle_dev_password@db:5432/shuttle
+      DATABASE_URL: postgresql+psycopg://shuttle:shuttle_dev_password@db:5432/shuttle
     ports: ["8000:8000"]
     depends_on:
       db:

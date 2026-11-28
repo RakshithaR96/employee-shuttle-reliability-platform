@@ -16,7 +16,7 @@ such as a cab arriving at a pickup point.
 
 | Layer    | Technology                                      |
 | -------- | ----------------------------------------------- |
-| Backend  | Python 3.13, FastAPI, SQLAlchemy 2, Pydantic v2 |
+| Backend  | Python 3.13, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 |
 | Frontend | React 19, TypeScript, Vite                      |
 | Database | PostgreSQL 17 (SQLite for local dev and tests)  |
 | Tooling  | Docker Compose, pytest, Ruff, GitHub Actions    |
@@ -26,7 +26,9 @@ such as a cab arriving at a pickup point.
 - Health endpoint: `GET /api/health`
 - Cab management API: create, list and fetch cabs (`/api/cabs`)
 - Domain model: employees, drivers, cabs, routes, schedules, trips, trip events
+- Database migrations with Alembic (timezone-aware timestamps)
 - Isolated test database for the API test suite
+- CI on every push and pull request
 - Landing page for the web frontend
 
 ## Project structure
@@ -35,9 +37,10 @@ such as a cab arriving at a pickup point.
 backend/
   app/
     api/        # routers (HTTP layer)
-    db/         # engine, session, schema bootstrap
+    db/         # engine, session, declarative base
     models/     # SQLAlchemy models
     schemas/    # Pydantic request/response schemas
+  migrations/   # Alembic migration scripts
   tests/
 frontend/
   src/
@@ -52,6 +55,7 @@ cd backend
 python -m venv .venv
 source .venv/bin/activate        # Windows (Git Bash): source .venv/Scripts/activate
 pip install -r requirements-dev.txt
+alembic upgrade head             # create the database schema
 uvicorn app.main:app --reload    # http://localhost:8000/docs
 
 # Frontend

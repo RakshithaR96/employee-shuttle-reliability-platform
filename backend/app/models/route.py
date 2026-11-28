@@ -20,5 +20,5 @@ class Route(Base):
     geofence_radius_meters: Mapped[int] = mapped_column(Integer, default=150)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
-        DateTime, default=lambda: datetime.now(UTC)
+        DateTime(timezone=True), default=lambda: datetime.now(UTC)
     )

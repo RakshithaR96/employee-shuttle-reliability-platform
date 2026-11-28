@@ -17,7 +17,7 @@ from app.db.session import SessionLocal, engine, get_db
 from app.main import app
 
 
-def _override_get_db() -> Generator[Session, None, None]:
+def _override_get_db() -> Generator[Session]:
     db = SessionLocal()
     try:
         yield db
@@ -26,7 +26,7 @@ def _override_get_db() -> Generator[Session, None, None]:
 
 
 @pytest.fixture()
-def client() -> Generator[TestClient, None, None]:
+def client() -> Generator[TestClient]:
     Base.metadata.create_all(bind=engine)
     app.dependency_overrides[get_db] = _override_get_db
     with TestClient(app) as test_client:

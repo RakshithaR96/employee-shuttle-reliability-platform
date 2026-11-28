@@ -1,4 +1,4 @@
-# Day 3 — Data Model
+# Data Model
 
 ## Core entities
 

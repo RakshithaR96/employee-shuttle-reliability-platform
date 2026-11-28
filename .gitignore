@@ -21,3 +21,8 @@ frontend/.vite/
 .idea/
 .DS_Store
 Thumbs.db
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+*.tsbuildinfo

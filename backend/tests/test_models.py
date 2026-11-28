@@ -2,7 +2,7 @@ from sqlalchemy import create_engine, inspect
 from sqlalchemy.orm import Session
 
 from app.db.base import Base
-from app.models import Cab, Driver, Employee, Route, TripEvent
+from app.models import Cab, Driver, Employee, Route
 
 
 def test_expected_tables_exist() -> None:

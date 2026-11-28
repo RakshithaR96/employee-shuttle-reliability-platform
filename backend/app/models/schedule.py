@@ -1,4 +1,4 @@
-from datetime import datetime, timezone, time
+from datetime import UTC, datetime, time
 
 from sqlalchemy import Boolean, DateTime, ForeignKey, Integer, String, Time
 from sqlalchemy.orm import Mapped, mapped_column
@@ -18,4 +18,6 @@ class Schedule(Base):
     early_departure_tolerance_minutes: Mapped[int] = mapped_column(Integer, default=2)
     late_checkin_threshold_minutes: Mapped[int] = mapped_column(Integer, default=5)
     is_active: Mapped[bool] = mapped_column(Boolean, default=True, nullable=False)
-    created_at: Mapped[datetime] = mapped_column(DateTime, default=lambda: datetime.now(timezone.utc))
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime, default=lambda: datetime.now(UTC)
+    )

@@ -1,4 +1,4 @@
-# Day 1 — Product Requirements
+# Product Requirements
 
 ## 1. Problem
 Employees report that shuttle cabs sometimes arrive late, leave early, or do not arrive. The current proposed solution—continuous driver live-location sharing—improves visibility but does not provide strong scheduling controls, exception handling, or accountability and raises unnecessary privacy concerns.

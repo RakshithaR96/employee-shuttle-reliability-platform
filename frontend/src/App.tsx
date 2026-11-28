@@ -1,3 +1,18 @@
+const features = [
+  {
+    title: "Scheduled",
+    description: "Trips are driven by configured schedules and routes.",
+  },
+  {
+    title: "Verified",
+    description: "Location is checked only when a driver records a key event.",
+  },
+  {
+    title: "Observable",
+    description: "HR gets reliable trip history and exception signals.",
+  },
+];
+
 function App() {
   return (
     <main className="shell">
@@ -9,12 +24,17 @@ function App() {
           alerts, and operational insights.
         </p>
         <div className="cards">
-          <article><span>01</span><h2>Scheduled</h2><p>Trips are driven by configured schedules and routes.</p></article>
-          <article><span>02</span><h2>Verified</h2><p>Location is checked only when a driver records a key event.</p></article>
-          <article><span>03</span><h2>Observable</h2><p>HR gets reliable trip history and exception signals.</p></article>
+          {features.map((feature, index) => (
+            <article key={feature.title}>
+              <span>{String(index + 1).padStart(2, "0")}</span>
+              <h2>{feature.title}</h2>
+              <p>{feature.description}</p>
+            </article>
+          ))}
         </div>
       </section>
     </main>
   );
 }
+
 export default App;

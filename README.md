@@ -1,5 +1,7 @@
 # AI-Powered Employee Shuttle Reliability Platform
 
+[![CI](https://github.com/RakshithaR96/employee-shuttle-reliability-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/RakshithaR96/employee-shuttle-reliability-platform/actions/workflows/ci.yml)
+
 Privacy-preserving employee shuttle management for reliable scheduling,
 event-based pickup verification, automated alerts, analytics, and future
 AI-assisted transport insights.
@@ -17,7 +19,7 @@ such as a cab arriving at a pickup point.
 | Backend  | Python 3.13, FastAPI, SQLAlchemy 2, Pydantic v2 |
 | Frontend | React 19, TypeScript, Vite                      |
 | Database | PostgreSQL 17 (SQLite for local dev and tests)  |
-| Tooling  | Docker Compose, pytest, Ruff                    |
+| Tooling  | Docker Compose, pytest, Ruff, GitHub Actions    |
 
 ## Current status
 

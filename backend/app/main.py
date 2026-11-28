@@ -2,6 +2,9 @@ from fastapi import FastAPI
 
 from app.api.health import router as health_router
 from app.api.routers.cabs import router as cabs_router
+from app.api.routers.drivers import router as drivers_router
+from app.api.routers.routes import router as routes_router
+from app.api.routers.schedules import router as schedules_router
 
 # The database schema is managed by Alembic (`alembic upgrade head`), not
 # created at startup.
@@ -13,6 +16,9 @@ app = FastAPI(
 
 app.include_router(health_router, prefix="/api")
 app.include_router(cabs_router, prefix="/api")
+app.include_router(drivers_router, prefix="/api")
+app.include_router(routes_router, prefix="/api")
+app.include_router(schedules_router, prefix="/api")
 
 
 @app.get("/")

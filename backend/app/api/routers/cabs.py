@@ -1,17 +1,12 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
 
-from app.db.session import get_db
+from app.api.deps import DbSession
 from app.models.cab import Cab
 from app.schemas.cab import CabCreate, CabResponse
 
 router = APIRouter(prefix="/cabs", tags=["Cabs"])
-
-DbSession = Annotated[Session, Depends(get_db)]
 
 
 @router.post("", response_model=CabResponse, status_code=status.HTTP_201_CREATED)

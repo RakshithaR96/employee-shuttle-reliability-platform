@@ -6,11 +6,12 @@ Backend (run from `backend/`):
 
 ```bash
 python -m venv .venv
-source .venv/Scripts/activate   # Windows venv layout
-pip install -r requirements.txt
+source .venv/bin/activate       # Windows: source .venv/Scripts/activate
+pip install -r requirements-dev.txt
 uvicorn app.main:app --reload   # API on :8000, http://localhost:8000/api/health
 pytest                          # config in backend/pytest.ini (pythonpath=., testpaths=tests)
 pytest tests/test_cabs_api.py::test_create_cab  # single test
+ruff check . && ruff format .   # lint + format (config in backend/pyproject.toml)
 ```
 
 Frontend (run from `frontend/`):
@@ -25,12 +26,12 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 
 ## Gotchas
 
-- `backend/app/db/session.py` defaults `DATABASE_URL` to `sqlite:///./shuttle_dev.db`, resolved against the **current working directory**, not the repo. Running pytest/uvicorn from the repo root creates/uses a root-level `shuttle_dev.db` (one is checked in/left over at the root for this reason). Always run backend commands from `backend/`; set `DATABASE_URL` explicitly when targeting Postgres.
+- `backend/app/db/session.py` defaults `DATABASE_URL` to `sqlite:///./shuttle_dev.db`, resolved against the **current working directory**, not the repo. Running pytest/uvicorn from the repo root creates/uses a root-level `shuttle_dev.db`. Always run backend commands from `backend/`; set `DATABASE_URL` explicitly when targeting Postgres.
 - Tests are isolated: `backend/tests/conftest.py` points `DATABASE_URL` at a throwaway SQLite file before any `app.*` import, and API tests get their requests served through `app.dependency_overrides[get_db]` (a `client` fixture). Tests never touch the dev DB — keep it that way; use unique values (e.g. registration numbers) anyway.
 - Schema is created via `Base.metadata.create_all` in `init_db()` on app startup — no Alembic/migrations yet. Model changes require deleting/recreating the sqlite file.
-- No lint, formatter, or CI config exists. Don't assume black/ruff/eslint; verify with `pytest` and `npm run build`.
-- `app/main.py` currently registers `health_router` twice (`/api/health` duplicated) — harmless at runtime, but fix rather than copy the pattern when adding routers.
-- `docker-compose.yml` is the only place backend env is wired (`DATABASE_URL` pointed at the `db` service); `.env.example` shows the localhost Postgres URL for host-side runs.
+- Backend lint/format is Ruff (`backend/pyproject.toml`). No frontend linter or CI yet; verify with `pytest`, `ruff check .` and `npm run build`.
+- `requirements.txt` is runtime-only (Docker image); dev/test tools live in `requirements-dev.txt`.
+- `docker-compose.yml` is the only place backend env is wired (`DATABASE_URL` pointed at the `db` service); `.env.example` shows the localhost Postgres URL for host-side runs. Postgres URLs use the psycopg 3 driver: `postgresql+psycopg://...`.
 
 ## Project shape
 

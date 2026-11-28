@@ -4,22 +4,66 @@ Privacy-preserving employee shuttle management for reliable scheduling,
 event-based pickup verification, automated alerts, analytics, and future
 AI-assisted transport insights.
 
-## Day 2 foundation
-
-- FastAPI backend
-- React + TypeScript frontend
-- PostgreSQL development service
-- Docker Compose
-- Backend health endpoint
-- Initial automated tests
-- Development documentation
-
 ## Privacy principle
 
 The platform is designed around **event-based location verification**, not
-continuous driver tracking. Location should only be used when necessary to
-verify a defined event such as arrival at a pickup point.
+continuous driver tracking. Location is only used to verify a defined event,
+such as a cab arriving at a pickup point.
 
-## Local development
+## Tech stack
 
-See [`docs/development.md`](docs/development.md).
+| Layer    | Technology                                      |
+| -------- | ----------------------------------------------- |
+| Backend  | Python 3.13, FastAPI, SQLAlchemy 2, Pydantic v2 |
+| Frontend | React 19, TypeScript, Vite                      |
+| Database | PostgreSQL 17 (SQLite for local dev and tests)  |
+| Tooling  | Docker Compose, pytest, Ruff                    |
+
+## Current status
+
+- Health endpoint: `GET /api/health`
+- Cab management API: create, list and fetch cabs (`/api/cabs`)
+- Domain model: employees, drivers, cabs, routes, schedules, trips, trip events
+- Isolated test database for the API test suite
+- Landing page for the web frontend
+
+## Project structure
+
+```text
+backend/
+  app/
+    api/        # routers (HTTP layer)
+    db/         # engine, session, schema bootstrap
+    models/     # SQLAlchemy models
+    schemas/    # Pydantic request/response schemas
+  tests/
+frontend/
+  src/
+docs/           # requirements, architecture, data model, dev guide
+```
+
+## Quick start
+
+```bash
+# Backend
+cd backend
+python -m venv .venv
+source .venv/bin/activate        # Windows (Git Bash): source .venv/Scripts/activate
+pip install -r requirements-dev.txt
+uvicorn app.main:app --reload    # http://localhost:8000/docs
+
+# Frontend
+cd frontend
+npm install
+npm run dev                      # http://localhost:5173
+```
+
+Full setup, including PostgreSQL via Docker, is in
+[`docs/development.md`](docs/development.md).
+
+## Documentation
+
+- [Product requirements](docs/requirements.md)
+- [System architecture](docs/architecture.md)
+- [Data model](docs/data-model.md)
+- [Development guide](docs/development.md)

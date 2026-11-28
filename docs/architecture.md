@@ -1,4 +1,4 @@
-# Day 1 — System Architecture
+# System Architecture
 
 ## Logical architecture
 

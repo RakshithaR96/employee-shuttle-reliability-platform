@@ -67,8 +67,31 @@ Schedule times are wall-clock times in `SERVICE_TIMEZONE` (default
 every active schedule on a date (`POST /api/trips/generate`, safe to repeat);
 there is at most one trip per schedule per day.
 
-Planned next: automatic exception detection (missing check-in, late arrival,
-missed pickup) and HR alerts.
+## Exception detection
+
+Implemented in `backend/app/services/exceptions.py`. `POST
+/api/exceptions/evaluate` sweeps one service date (default: today in
+`SERVICE_TIMEZONE`) and returns only newly raised exceptions; run it every
+minute or so from a scheduler. Each rule fires at most once per trip and is
+stored as a `TripEvent`, so exceptions are part of the trip's audit trail.
+
+With D = scheduled departure:
+
+| Exception | Fires when | Severity | Effect |
+| --- | --- | --- | --- |
+| `missing_check_in` | Trip still `scheduled` at D − `late_checkin_threshold_minutes` (per schedule, default 5) | warning | — |
+| `late_arrival` | Arrival later than D + `LATE_ARRIVAL_GRACE_MINUTES` (default 2) | warning | — |
+| `missed_pickup` | Not arrived by D + `MISSED_PICKUP_AFTER_MINUTES` (default 15) | alert | Trip becomes `missed` |
+| `trip_not_completed` | `departed` for `TRIP_COMPLETION_TIMEOUT_MINUTES` (default 120) | alert | — |
+| `early_departure_attempt` | Recorded by the lifecycle when departure is blocked | alert | — |
+
+A missed pickup suppresses the missing check-in warning if both would fire in
+the same sweep. Cancelled trips are skipped.
+
+`GET /api/exceptions` is the HR feed, newest first, filterable by
+`service_date`, `severity` and `type`.
+
+Planned next: notifications to HR and employees for these exceptions.
 
 ## Key design decision: event-based GPS
 

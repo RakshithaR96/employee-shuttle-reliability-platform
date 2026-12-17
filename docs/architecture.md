@@ -43,26 +43,32 @@ External services:
 
 ## Trip state machine
 
+Implemented in `backend/app/services/trips.py`. Every transition records a
+`TripEvent`.
+
 ```text
-SCHEDULED
-   |
-   v
-DRIVER_ASSIGNED
-   |
-   v
-ARRIVAL_PENDING
-   |
-   +---- invalid/missing ----> EXCEPTION
-   |
-   v
-ARRIVED
-   |
-   v
-DEPARTED
-   |
-   v
-COMPLETED
+SCHEDULED ──check-in──▶ DRIVER_CHECKED_IN ──arrive──▶ ARRIVED ──depart──▶ DEPARTED ──complete──▶ COMPLETED
+    │                                                    ▲
+    └──────────────────────arrive────────────────────────┘
+
+SCHEDULED / DRIVER_CHECKED_IN / ARRIVED ──cancel──▶ CANCELLED
 ```
+
+| Action | Rule | On failure |
+| --- | --- | --- |
+| `POST /api/trips/{id}/check-in` | Trip must be `scheduled` | 409 |
+| `POST /api/trips/{id}/arrive` | One location reading must be within the route's geofence radius of the pickup point (route pickup for `metro_to_office`, route destination for `office_to_metro`) | 422; nothing is stored |
+| `POST /api/trips/{id}/depart` | Not before scheduled departure minus `early_departure_tolerance_minutes` | 409, and an `early_departure_attempt` event is recorded for HR |
+| `POST /api/trips/{id}/complete` | Trip must be `departed`; optional `passenger_count` ≤ cab capacity | 409 / 422 |
+| `POST /api/trips/{id}/cancel` | Trip not yet departed; optional reason | 409 |
+
+Schedule times are wall-clock times in `SERVICE_TIMEZONE` (default
+`Asia/Kolkata`). Trips are created one at a time (`POST /api/trips`) or for
+every active schedule on a date (`POST /api/trips/generate`, safe to repeat);
+there is at most one trip per schedule per day.
+
+Planned next: automatic exception detection (missing check-in, late arrival,
+missed pickup) and HR alerts.
 
 ## Key design decision: event-based GPS
 

@@ -15,7 +15,7 @@ continuous tracking.
 
 import json
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
@@ -121,7 +121,7 @@ def _require_status(trip: Trip, allowed: set[TripStatus], action: str) -> None:
         )
 
 
-def _record(
+def record_event(
     db: Session,
     trip: Trip,
     event_type: EventType,
@@ -145,8 +145,13 @@ def _record(
     return event
 
 
-def _minutes(delta: timedelta) -> float:
+def to_minutes(delta: timedelta) -> float:
     return round(delta.total_seconds() / 60, 1)
+
+
+def as_utc(value: datetime) -> datetime:
+    """Stored timestamps are UTC; SQLite hands them back without a timezone."""
+    return value if value.tzinfo is not None else value.replace(tzinfo=UTC)
 
 
 # ---------------------------------------------------------------- creation
@@ -203,7 +208,7 @@ def check_in(db: Session, trip_id: int, now: datetime) -> Trip:
     _require_status(trip, {TripStatus.SCHEDULED}, "check in to")
 
     trip.status = TripStatus.DRIVER_CHECKED_IN
-    _record(db, trip, EventType.DRIVER_CHECKED_IN, now)
+    record_event(db, trip, EventType.DRIVER_CHECKED_IN, now)
     db.commit()
     db.refresh(trip)
     return trip
@@ -236,7 +241,7 @@ def arrive(
     departure_at = scheduled_departure_at(schedule, trip.service_date)
     trip.status = TripStatus.ARRIVED
     trip.actual_arrival_at = now
-    _record(
+    record_event(
         db,
         trip,
         EventType.ARRIVED,
@@ -246,7 +251,7 @@ def arrive(
         location_verified=True,
         metadata={
             "distance_meters": round(distance, 1),
-            "minutes_before_departure": _minutes(departure_at - now),
+            "minutes_before_departure": to_minutes(departure_at - now),
         },
     )
     db.commit()
@@ -269,12 +274,12 @@ def depart(db: Session, trip_id: int, now: datetime) -> Trip:
     )
 
     if now < earliest:
-        _record(
+        record_event(
             db,
             trip,
             EventType.EARLY_DEPARTURE_ATTEMPT,
             now,
-            metadata={"minutes_before_departure": _minutes(departure_at - now)},
+            metadata={"minutes_before_departure": to_minutes(departure_at - now)},
         )
         db.commit()
         local = earliest.astimezone(SERVICE_TIMEZONE).strftime("%H:%M")
@@ -282,12 +287,12 @@ def depart(db: Session, trip_id: int, now: datetime) -> Trip:
 
     trip.status = TripStatus.DEPARTED
     trip.actual_departure_at = now
-    _record(
+    record_event(
         db,
         trip,
         EventType.DEPARTED,
         now,
-        metadata={"minutes_after_schedule": _minutes(now - departure_at)},
+        metadata={"minutes_after_schedule": to_minutes(now - departure_at)},
     )
     db.commit()
     db.refresh(trip)
@@ -312,7 +317,7 @@ def complete(
 
     trip.status = TripStatus.COMPLETED
     trip.completed_at = now
-    _record(db, trip, EventType.COMPLETED, now)
+    record_event(db, trip, EventType.COMPLETED, now)
     db.commit()
     db.refresh(trip)
     return trip
@@ -323,7 +328,7 @@ def cancel(db: Session, trip_id: int, now: datetime, reason: str | None) -> Trip
     _require_status(trip, CANCELLABLE, "cancel")
 
     trip.status = TripStatus.CANCELLED
-    _record(
+    record_event(
         db,
         trip,
         EventType.CANCELLED,

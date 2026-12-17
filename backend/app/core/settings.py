@@ -3,3 +3,17 @@ from zoneinfo import ZoneInfo
 
 # Timezone that schedules' wall-clock departure times are expressed in.
 SERVICE_TIMEZONE = ZoneInfo(os.getenv("SERVICE_TIMEZONE", "Asia/Kolkata"))
+
+# Reliability rule thresholds, in minutes relative to the scheduled departure.
+# The per-schedule check-in threshold lives on Schedule; these apply globally.
+
+# Arrival this long after the scheduled departure counts as late.
+LATE_ARRIVAL_GRACE_MINUTES = int(os.getenv("LATE_ARRIVAL_GRACE_MINUTES", "2"))
+
+# No arrival by this long after the scheduled departure: the pickup is missed.
+MISSED_PICKUP_AFTER_MINUTES = int(os.getenv("MISSED_PICKUP_AFTER_MINUTES", "15"))
+
+# A departed trip not completed this long after departure is flagged.
+TRIP_COMPLETION_TIMEOUT_MINUTES = int(
+    os.getenv("TRIP_COMPLETION_TIMEOUT_MINUTES", "120")
+)

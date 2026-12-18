@@ -19,6 +19,9 @@ function describe(event: TripEvent): string | null {
     parts.push(`${d.minutes_after_departure} min after departure`);
   if (typeof d.minutes_to_departure === "number") parts.push(`${d.minutes_to_departure} min to departure`);
   if (typeof d.reason === "string") parts.push(d.reason);
+  if (typeof d.category === "string") parts.push(humanize(d.category));
+  if (typeof d.description === "string") parts.push(`“${d.description}”`);
+  if (typeof d.note === "string") parts.push(d.note);
   if (event.location_verified) parts.push("location verified");
   return parts.length ? parts.join(" · ") : null;
 }

@@ -36,6 +36,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 - `Base.metadata` has a constraint naming convention (`app/db/base.py`); don't name constraints ad hoc.
 - Time-dependent logic takes `now` from the `utc_now` dependency (`app/core/clock.py`); tests override it via `app.dependency_overrides[utc_now]`. Never call `datetime.now()` inside services.
 - Schedule departure times are wall-clock times in `SERVICE_TIMEZONE` (env, default `Asia/Kolkata`; `tzdata` is a dependency so this works on Windows).
+- The app sweeps the reliability rules in the background every `RELIABILITY_CHECK_INTERVAL_SECONDS` (lifespan in `app/main.py`, `services/scheduler.py`). `tests/conftest.py` sets it to 0 so tests never sweep on the real clock.
 - Reliability exceptions are `TripEvent`s (types in `EXCEPTION_EVENT_TYPES`); `services/exceptions.py` must stay idempotent (each rule fires at most once per trip). Stored timestamps can come back naive from SQLite: compare them via `as_utc()`.
 - Notifications are created inside `record_event` (`services/notifications.py`), in the same transaction as their event; don't create them anywhere else.
 - All timestamp columns are `DateTime(timezone=True)`; keep new ones the same and store UTC.
@@ -46,7 +47,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 
 ## Project shape
 
-- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, employees, routes, schedules, trips, exceptions, notifications; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
+- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, employees, events, routes, schedules, trips, exceptions, incidents, notifications; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
 - `frontend/src`: Vite + React 19 + TS, no router or UI library. `App.tsx` switches three views by URL hash (`views/`: HR operations board, employee, driver) next to a collapsible `Sidebar`; live timers come from `lib/live.ts` (`useNow`, `liveState`), CSV export from `lib/report.ts`; `api/client.ts` is the only place that calls the backend; `lib/` holds the data hook, trip joins and formatting. The dev server proxies `/api` to :8000.
 - Routes are metro-office pairs: `office_to_metro` trips pick up at the route's *destination*. Use `pickup_point()` (`services/geo.py`) / `pickupFor()` (`frontend/src/lib/directory.ts`), never `route.pickup_*` directly.
 - `docs/`: `architecture.md`, `data-model.md`, `development.md`, `requirements.md`. Executable config beats these if they drift.

@@ -58,8 +58,9 @@ The dev server proxies `/api` to the backend on `http://localhost:8000`
 (`vite.config.ts`), so start the backend first. The app has three views,
 switched with the tabs (or `#hr`, `#employee`, `#driver` in the URL):
 
-- **HR operations board:** pick a service date, generate its trips, run the
-  reliability checks. Click a trip slot (or an activity log entry) to open
+- **HR operations board:** pick a service date and generate its trips. The
+  reliability checks run by themselves every minute; "Check now" runs them
+  immediately. Click a trip slot (or an activity log entry) to open
   its drawer. Timers tick every second; data refreshes every 15 seconds.
   "Trips CSV" and the exceptions tab's "CSV" download the day's report.
 - **Employee:** a demo switcher picks the employee (there is no sign-in yet).

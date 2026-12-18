@@ -13,6 +13,8 @@ so every notification is tied to exactly one event and is never sent twice.
     early_departure_attempt  -                               early_departure_attempt
     late_arrival             -                               significant_delay *
     trip_not_completed       -                               trip_not_completed
+    issue_reported           -                               incident_reported
+    incident_resolved        incident_resolved, only to the employee who reported it
 
     * only when the cab was at least SIGNIFICANT_DELAY_MINUTES late
 """
@@ -25,7 +27,7 @@ from sqlalchemy.orm import Session
 
 from app.core import settings
 from app.models.employee import Employee
-from app.models.enums import Audience, EventType, NotificationKind
+from app.models.enums import Audience, EventType, IncidentCategory, NotificationKind
 from app.models.notification import Notification
 from app.models.route import Route
 from app.models.schedule import Schedule
@@ -34,6 +36,17 @@ from app.models.trip import Trip, TripEvent
 from app.services.geo import pickup_point
 
 Details = dict[str, object]
+
+CATEGORY_LABEL: dict[str, str] = {
+    IncidentCategory.CAB_DID_NOT_ARRIVE: "Cab did not arrive",
+    IncidentCategory.CAB_LEFT_EARLY: "Cab left early",
+    IncidentCategory.CAB_LATE: "Cab was late",
+    IncidentCategory.WRONG_CAB: "Wrong cab",
+    IncidentCategory.DRIVER_CONDUCT: "Driver conduct",
+    IncidentCategory.OTHER: "Other",
+}
+
+MESSAGE_LIMIT = 255  # Notification.message column size
 
 
 class TripContext:
@@ -94,6 +107,38 @@ EMPLOYEE_MESSAGES: dict[str, tuple[NotificationKind, Message]] = {
 }
 
 
+def _clip(text: str) -> str:
+    return text if len(text) <= MESSAGE_LIMIT else text[: MESSAGE_LIMIT - 1] + "…"
+
+
+def _category(d: Details) -> str:
+    return CATEGORY_LABEL.get(str(d.get("category")), "Other")
+
+
+def _incident_reported(c: TripContext, d: Details) -> str:
+    text = f"Rider report on the {c.time} {c.route} trip ({c.date}): {_category(d)}"
+    description = d.get("description")
+    return _clip(f'{text} – "{description}"' if description else f"{text}.")
+
+
+def _incident_resolved(c: TripContext, d: Details) -> str:
+    text = (
+        f"Your report about the {c.time} shuttle on {c.date} "
+        f"({_category(d).lower()}) has been resolved"
+    )
+    note = d.get("note")
+    return _clip(f"{text}: {note}" if note else f"{text}.")
+
+
+# Employee notifications that go only to one employee named in the event.
+REPORTER_ONLY: dict[str, tuple[NotificationKind, Message]] = {
+    EventType.INCIDENT_RESOLVED: (
+        NotificationKind.INCIDENT_RESOLVED,
+        _incident_resolved,
+    ),
+}
+
+
 def _significant_delay(c: TripContext, d: Details) -> str | None:
     minutes_late = float(d.get("minutes_late", 0))  # type: ignore[arg-type]
     if minutes_late < settings.SIGNIFICANT_DELAY_MINUTES:
@@ -127,6 +172,7 @@ HR_MESSAGES: dict[str, tuple[NotificationKind, Message]] = {
         ),
     ),
     EventType.LATE_ARRIVAL: (NotificationKind.SIGNIFICANT_DELAY, _significant_delay),
+    EventType.ISSUE_REPORTED: (NotificationKind.INCIDENT_REPORTED, _incident_reported),
     EventType.TRIP_NOT_COMPLETED: (
         NotificationKind.TRIP_NOT_COMPLETED,
         lambda c, d: (
@@ -152,8 +198,9 @@ def notify(
 ) -> list[Notification]:
     """Create the notifications for one just-recorded event (not committed)."""
     employee_rule = EMPLOYEE_MESSAGES.get(event.event_type)
+    reporter_rule = REPORTER_ONLY.get(event.event_type)
     hr_rule = HR_MESSAGES.get(event.event_type)
-    if employee_rule is None and hr_rule is None:
+    if employee_rule is None and reporter_rule is None and hr_rule is None:
         return []
 
     context = TripContext(db, trip)
@@ -179,6 +226,12 @@ def notify(
         if message is not None:
             for employee_id in _subscribers(db, context.route_id):
                 add(Audience.EMPLOYEE, kind, message, employee_id)
+
+    if reporter_rule is not None and isinstance(details.get("employee_id"), int):
+        kind, build = reporter_rule
+        message = build(context, details)
+        if message is not None:
+            add(Audience.EMPLOYEE, kind, message, int(details["employee_id"]))
 
     if hr_rule is not None:
         kind, build = hr_rule

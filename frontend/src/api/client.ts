@@ -2,6 +2,8 @@ import type {
   Cab,
   Driver,
   Employee,
+  Incident,
+  IncidentCategory,
   Notification,
   Route,
   Schedule,
@@ -87,6 +89,22 @@ export const api = {
     post<TripException[]>("/exceptions/evaluate", { service_date: serviceDate }),
   exceptions: (serviceDate: string) =>
     get<TripException[]>(`/exceptions${query({ service_date: serviceDate })}`),
+
+  reportIncident: (
+    tripId: number,
+    employeeId: number,
+    category: IncidentCategory,
+    description?: string,
+  ) =>
+    post<Incident>(`/trips/${tripId}/incidents`, {
+      employee_id: employeeId,
+      category,
+      description: description || null,
+    }),
+  incidents: (filters: { service_date?: string; status?: string; employee_id?: number } = {}) =>
+    get<Incident[]>(`/incidents${query(filters)}`),
+  resolveIncident: (incidentId: number, note?: string) =>
+    post<Incident>(`/incidents/${incidentId}/resolve`, { note: note || null }),
 
   hrInbox: (unread = false) => get<Notification[]>(`/notifications/hr${query({ unread })}`),
   employeeInbox: (employeeId: number, unread = false) =>

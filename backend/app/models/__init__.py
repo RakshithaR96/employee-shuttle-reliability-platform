@@ -2,6 +2,7 @@ from app.models.cab import Cab
 from app.models.driver import Driver
 from app.models.employee import Employee
 from app.models.enums import EventType, TripDirection, TripStatus, UserRole
+from app.models.incident import Incident
 from app.models.notification import Notification
 from app.models.route import Route
 from app.models.schedule import Schedule
@@ -13,6 +14,7 @@ __all__ = [
     "Driver",
     "Employee",
     "EventType",
+    "Incident",
     "Notification",
     "TripDirection",
     "TripStatus",

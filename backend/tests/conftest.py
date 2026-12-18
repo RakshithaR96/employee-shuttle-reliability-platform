@@ -7,6 +7,9 @@ from collections.abc import Generator
 # the development database (sqlite:///./shuttle_dev.db).
 _TEST_DB_DIR = tempfile.mkdtemp(prefix="shuttle_test_")
 os.environ["DATABASE_URL"] = f"sqlite:///{_TEST_DB_DIR}/test.db"
+# No background reliability sweeps during tests (they would use the real
+# clock); tests/test_scheduler.py turns it on where it is under test.
+os.environ["RELIABILITY_CHECK_INTERVAL_SECONDS"] = "0"
 
 import pytest
 from fastapi.testclient import TestClient

@@ -1,4 +1,4 @@
-import type { Direction, TripStatus } from "../api/types";
+import type { Direction, IncidentCategory, TripStatus } from "../api/types";
 
 // Schedules are wall-clock times in the service timezone (backend
 // SERVICE_TIMEZONE); show every timestamp in that zone too.
@@ -45,3 +45,12 @@ export function humanize(value: string): string {
   const text = value.replaceAll("_", " ");
   return text.charAt(0).toUpperCase() + text.slice(1);
 }
+
+export const CATEGORY_LABEL: Record<IncidentCategory, string> = {
+  cab_did_not_arrive: "Cab did not arrive",
+  cab_left_early: "Cab left early",
+  cab_late: "Cab was late",
+  wrong_cab: "Wrong cab",
+  driver_conduct: "Driver conduct",
+  other: "Other",
+};

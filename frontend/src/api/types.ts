@@ -101,3 +101,25 @@ export interface Notification {
   created_at: string;
   read_at: string | null;
 }
+
+export type IncidentCategory =
+  | "cab_did_not_arrive"
+  | "cab_left_early"
+  | "cab_late"
+  | "wrong_cab"
+  | "driver_conduct"
+  | "other";
+
+export interface Incident {
+  id: number;
+  trip_id: number;
+  service_date: string;
+  employee_id: number;
+  employee_name: string;
+  category: IncidentCategory;
+  description: string | null;
+  status: "open" | "resolved";
+  created_at: string;
+  resolved_at: string | null;
+  resolution_note: string | null;
+}

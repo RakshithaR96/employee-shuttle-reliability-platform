@@ -1096,3 +1096,69 @@ tr.clickable:hover td {
     grid-template-columns: 1fr;
   }
 }
+
+/* ------------------------------------------------------------ incidents */
+
+.slot-footer {
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px dashed var(--line);
+}
+
+.incident-open { background: var(--warn-bg); color: var(--warn); }
+.incident-resolved { background: var(--ok-bg); color: var(--ok); }
+
+.quote {
+  color: var(--ink);
+  font-style: italic;
+}
+
+textarea {
+  font: inherit;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 8px 10px;
+  resize: vertical;
+  font-weight: 400;
+}
+
+.choices {
+  border: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.choices legend {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--muted);
+  margin-bottom: 8px;
+}
+
+.choices label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 9px 11px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.choices label.on {
+  border-color: var(--accent);
+  background: var(--info-bg);
+}
+
+.tabs-inline {
+  overflow-x: auto;
+}
+
+.tabs-inline button {
+  white-space: nowrap;
+}

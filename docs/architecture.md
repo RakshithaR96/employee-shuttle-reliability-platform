@@ -71,9 +71,16 @@ there is at most one trip per schedule per day.
 
 Implemented in `backend/app/services/exceptions.py`. `POST
 /api/exceptions/evaluate` sweeps one service date (default: today in
-`SERVICE_TIMEZONE`) and returns only newly raised exceptions; run it every
-minute or so from a scheduler. Each rule fires at most once per trip and is
-stored as a `TripEvent`, so exceptions are part of the trip's audit trail.
+`SERVICE_TIMEZONE`) and returns only newly raised exceptions. Each rule fires
+at most once per trip and is stored as a `TripEvent`, so exceptions are part
+of the trip's audit trail.
+
+The app also runs the rules by itself: on startup it starts a background
+task (`services/scheduler.py`) that sweeps yesterday and today every
+`RELIABILITY_CHECK_INTERVAL_SECONDS` (default 60; 0 turns it off).
+Yesterday is included so late-evening trips still get a "trip not
+completed" alert after midnight. A failed sweep is logged and retried at
+the next interval.
 
 With D = scheduled departure:
 
@@ -113,12 +120,30 @@ Employees receive notifications for the routes they subscribe to
 | `early_departure_attempt` | — | `early_departure_attempt` |
 | `late_arrival` | — | `significant_delay`, only when at least `SIGNIFICANT_DELAY_MINUTES` (default 10) late |
 | `trip_not_completed` | — | `trip_not_completed` |
+| `issue_reported` | — | `incident_reported` |
+| `incident_resolved` | `incident_resolved`, only to the employee who reported it | — |
 
 API: `GET /api/notifications/hr`, `GET /api/notifications/employees/{id}`
 (both newest first, `?unread=true` to filter) and
 `POST /api/notifications/{id}/read`.
 
 Planned next: email/push delivery and delivery-success tracking.
+
+## Incident reports
+
+Implemented in `backend/app/services/incidents.py`. A rider of a trip's
+route (an employee subscribed to it) reports a problem with
+`POST /api/trips/{id}/incidents`: a category (`cab_did_not_arrive`,
+`cab_left_early`, `cab_late`, `wrong_cab`, `driver_conduct`, `other`) and an
+optional description of up to 500 characters. Each employee can report each
+category once per trip; others get 403, repeats 409.
+
+Reporting records an `issue_reported` trip event, so the report shows in the
+trip's timeline, in the HR exceptions feed (as a warning) and, through
+notifications, in the HR inbox. `POST /api/incidents/{id}/resolve` closes it
+with an optional note and records `incident_resolved`, which notifies only
+the employee who reported it. `GET /api/incidents` lists reports, newest
+first, filterable by `service_date`, `status`, `employee_id` and `trip_id`.
 
 ## Key design decision: event-based GPS
 

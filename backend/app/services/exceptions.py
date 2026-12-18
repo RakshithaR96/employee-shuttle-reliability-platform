@@ -14,8 +14,9 @@ All rules are relative to the schedule's planned departure D:
                                                                    (trip becomes missed)
     departure + completion_timeout still not completed          -> trip_not_completed
 
-Early departure attempts are recorded by the trip lifecycle itself and are
-listed here alongside the rule-based exceptions.
+Early departure attempts (recorded by the trip lifecycle) and employee
+incident reports (services/incidents.py) are listed here alongside the
+rule-based exceptions.
 """
 
 from dataclasses import dataclass
@@ -42,6 +43,7 @@ SEVERITY: dict[str, Severity] = {
     EventType.MISSED_PICKUP: Severity.ALERT,
     EventType.TRIP_NOT_COMPLETED: Severity.ALERT,
     EventType.EARLY_DEPARTURE_ATTEMPT: Severity.ALERT,
+    EventType.ISSUE_REPORTED: Severity.WARNING,
 }
 
 NOT_YET_ARRIVED = {TripStatus.SCHEDULED, TripStatus.DRIVER_CHECKED_IN}

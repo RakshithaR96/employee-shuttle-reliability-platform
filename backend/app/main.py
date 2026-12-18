@@ -10,6 +10,7 @@ from app.api.routers.drivers import router as drivers_router
 from app.api.routers.employees import router as employees_router
 from app.api.routers.events import router as events_router
 from app.api.routers.exceptions import router as exceptions_router
+from app.api.routers.incidents import router as incidents_router
 from app.api.routers.notifications import router as notifications_router
 from app.api.routers.routes import router as routes_router
 from app.api.routers.schedules import router as schedules_router
@@ -52,6 +53,7 @@ app.include_router(routes_router, prefix="/api")
 app.include_router(schedules_router, prefix="/api")
 app.include_router(trips_router, prefix="/api")
 app.include_router(exceptions_router, prefix="/api")
+app.include_router(incidents_router, prefix="/api")
 app.include_router(notifications_router, prefix="/api")
 
 

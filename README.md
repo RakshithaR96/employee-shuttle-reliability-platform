@@ -55,7 +55,11 @@ such as a cab arriving at a pickup point.
 - Database migrations with Alembic (timezone-aware timestamps)
 - Isolated test database for the API test suite
 - CI on every push and pull request
-- Web app with three views:
+- Reliability analytics (`/api/analytics?start=&end=`): on-time departure
+  and arrival %, missed %, average delay, driver check-in compliance, early
+  departure attempts and rider reports, overall and by day, route and
+  driver ([definitions](docs/architecture.md#analytics))
+- Web app with four views:
   - **HR operations board:** each route is a tray of trip slots, colour-coded
     by state, with live timers (departs in, at pickup for, on the way for).
     One click opens a trip drawer with its timeline and a cancel action
@@ -63,13 +67,18 @@ such as a cab arriving at a pickup point.
     activity log, the exceptions feed, the HR inbox, summary tiles, filters
     and CSV export of the day's trips and exceptions, plus a Reports tab to
     resolve rider reports
+  - **Analytics:** KPI tiles against targets, daily trend charts, sortable
+    route and driver tables, CSV export
+    ([screenshot](docs/screenshots/analytics.png))
   - **Employee:** today's shuttles on their routes as live slots, "Report a
     problem" on each shuttle, their reports, route subscriptions and
     notifications
     ([screenshot](docs/screenshots/employee-view.png))
   - **Driver:** check in, arrive (one location reading, on tap), depart,
     complete and cancel, with the next step highlighted
-- Demo seed script (`backend/scripts/seed_demo.py`)
+- Demo seed script (`backend/scripts/seed_demo.py`) and a history simulator
+  (`backend/scripts/simulate_history.py`) that plays past weeks through the
+  real domain services
 
 ## Project structure
 
@@ -107,6 +116,7 @@ uvicorn app.main:app --reload    # http://localhost:8000/docs
 
 # Demo data (in a second terminal, from backend/, with the API running)
 python scripts/seed_demo.py
+python scripts/simulate_history.py   # 4 weeks of past trips for analytics
 
 # Frontend
 cd frontend

@@ -181,3 +181,24 @@ Separated from the transactional API so AI failures cannot block core shuttle op
 - Audit trail for administrative changes
 - Minimal location retention
 - No AI access to data outside the user's authorization scope
+
+## Analytics
+
+Implemented in `backend/app/services/analytics.py`. `GET
+/api/analytics?start=&end=` (at most 366 days) returns the success metrics
+from the requirements overall, for every date in the range, per route and
+per driver. With D = scheduled departure:
+
+| Metric | Definition |
+| --- | --- |
+| Operated trips | Trips in the range that were not cancelled; every rate is over these |
+| On-time departure % | Departed no later than D + `LATE_ARRIVAL_GRACE_MINUTES` |
+| On-time arrival % | Arrived at the pickup no later than D + grace |
+| Average delay | Mean of max(0, arrival − D) over trips that arrived |
+| Missed % | Trips the reliability rules marked missed |
+| Check-in compliance % | Driver checked in by D − the schedule's check-in threshold |
+| Early departure attempts | Departures blocked by the lifecycle |
+| Rider reports | Incidents on those trips, and how many are open |
+
+The web app's Analytics view compares the headline metrics with targets
+(on-time ≥ 90 %, missed ≤ 2 %, average delay ≤ 2 min, check-in ≥ 90 %).

@@ -123,3 +123,37 @@ export interface Incident {
   resolved_at: string | null;
   resolution_note: string | null;
 }
+
+export interface Metrics {
+  trips: number;
+  operated: number;
+  cancelled: number;
+  completed: number;
+  missed: number;
+  missed_pct: number | null;
+  on_time_departure_pct: number | null;
+  on_time_arrival_pct: number | null;
+  avg_delay_minutes: number | null;
+  checkin_compliance_pct: number | null;
+  early_departure_attempts: number;
+  incidents: number;
+  open_incidents: number;
+}
+
+export interface DayMetrics extends Metrics {
+  date: string;
+}
+
+export interface GroupMetrics extends Metrics {
+  id: number;
+  name: string;
+}
+
+export interface Analytics {
+  start: string;
+  end: string;
+  summary: Metrics;
+  daily: DayMetrics[];
+  by_route: GroupMetrics[];
+  by_driver: GroupMetrics[];
+}

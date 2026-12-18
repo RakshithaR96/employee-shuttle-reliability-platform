@@ -13,6 +13,11 @@ function toCsv(header: string[], rows: Cell[][]): string {
   return [header, ...rows].map((row) => row.map(escape).join(",")).join("\r\n") + "\r\n";
 }
 
+/** Build a CSV from a header and rows and download it. */
+export function downloadCsv(filename: string, header: string[], rows: Cell[][]) {
+  download(filename, toCsv(header, rows));
+}
+
 function download(filename: string, csv: string) {
   // Byte-order mark so Excel opens UTF-8 (e.g. the "→" in directions) correctly.
   const blob = new Blob(["\ufeff", csv], { type: "text/csv;charset=utf-8" });

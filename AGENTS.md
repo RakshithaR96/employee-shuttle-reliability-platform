@@ -36,6 +36,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 - Time-dependent logic takes `now` from the `utc_now` dependency (`app/core/clock.py`); tests override it via `app.dependency_overrides[utc_now]`. Never call `datetime.now()` inside services.
 - Schedule departure times are wall-clock times in `SERVICE_TIMEZONE` (env, default `Asia/Kolkata`; `tzdata` is a dependency so this works on Windows).
 - Reliability exceptions are `TripEvent`s (types in `EXCEPTION_EVENT_TYPES`); `services/exceptions.py` must stay idempotent (each rule fires at most once per trip). Stored timestamps can come back naive from SQLite: compare them via `as_utc()`.
+- Notifications are created inside `record_event` (`services/notifications.py`), in the same transaction as their event; don't create them anywhere else.
 - All timestamp columns are `DateTime(timezone=True)`; keep new ones the same and store UTC.
 - Tests still build the schema with `Base.metadata.create_all` (fast); the migration tests cover Alembic separately.
 - Backend lint/format is Ruff (`backend/pyproject.toml`). No frontend linter yet. CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `pytest` and `npm run build` on every push to `main` and every PR — run the same locally before pushing.
@@ -44,7 +45,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 
 ## Project shape
 
-- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, routes, schedules, trips; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
+- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, employees, routes, schedules, trips, exceptions, notifications; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
 - `frontend/src`: Vite + React 19 + TS. Single `App.tsx`; still near-scaffold.
 - `docs/`: `architecture.md`, `data-model.md`, `development.md`, `requirements.md`. Executable config beats these if they drift.
 

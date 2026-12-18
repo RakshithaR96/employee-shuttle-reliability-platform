@@ -28,6 +28,7 @@ from app.models.route import Route
 from app.models.schedule import Schedule
 from app.models.trip import Trip, TripEvent
 from app.services.geo import distance_meters
+from app.services.notifications import notify
 
 
 class TripError(Exception):
@@ -142,6 +143,8 @@ def record_event(
         metadata_json=json.dumps(metadata) if metadata else None,
     )
     db.add(event)
+    db.flush()  # notifications reference the event's id
+    notify(db, trip, event, metadata)
     return event
 
 

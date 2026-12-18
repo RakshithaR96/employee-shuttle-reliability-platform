@@ -37,6 +37,12 @@ such as a cab arriving at a pickup point.
   arrival, missed pickup and trip not completed, plus early departure
   attempts, in one HR feed filterable by date, severity and type
   ([rules](docs/architecture.md#exception-detection))
+- Employees API and route subscriptions (`/api/employees`,
+  `/api/routes/{id}/subscribers`)
+- In-app notifications (`/api/notifications`): riders hear about trip
+  confirmed, cab arrived, delays, cancellations and missed pickups; HR gets
+  check-in, early departure, missed pickup, significant delay and
+  incomplete-trip alerts ([details](docs/architecture.md#notifications))
 - Domain model: employees, drivers, cabs, routes, schedules, trips, trip events
 - Database migrations with Alembic (timezone-aware timestamps)
 - Isolated test database for the API test suite

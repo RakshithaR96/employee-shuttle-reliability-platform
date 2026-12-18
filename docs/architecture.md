@@ -80,18 +80,45 @@ With D = scheduled departure:
 | Exception | Fires when | Severity | Effect |
 | --- | --- | --- | --- |
 | `missing_check_in` | Trip still `scheduled` at D − `late_checkin_threshold_minutes` (per schedule, default 5) | warning | — |
+| `delay_detected` | Not arrived by D + `LATE_ARRIVAL_GRACE_MINUTES` (default 2) | warning | — |
 | `late_arrival` | Arrival later than D + `LATE_ARRIVAL_GRACE_MINUTES` (default 2) | warning | — |
 | `missed_pickup` | Not arrived by D + `MISSED_PICKUP_AFTER_MINUTES` (default 15) | alert | Trip becomes `missed` |
 | `trip_not_completed` | `departed` for `TRIP_COMPLETION_TIMEOUT_MINUTES` (default 120) | alert | — |
 | `early_departure_attempt` | Recorded by the lifecycle when departure is blocked | alert | — |
 
-A missed pickup suppresses the missing check-in warning if both would fire in
-the same sweep. Cancelled trips are skipped.
+A missed pickup suppresses the missing check-in and delay warnings if they
+would fire in the same sweep. Cancelled trips are skipped.
 
 `GET /api/exceptions` is the HR feed, newest first, filterable by
 `service_date`, `severity` and `type`.
 
-Planned next: notifications to HR and employees for these exceptions.
+## Notifications
+
+Implemented in `backend/app/services/notifications.py`. Every call to
+`record_event` also creates that event's notifications in the same
+transaction, so each notification belongs to exactly one event and is never
+sent twice. They are in-app only for now (no email/SMS/push).
+
+Employees receive notifications for the routes they subscribe to
+(`/api/routes/{id}/subscribers`); HR has one shared inbox.
+
+| Event | Employees (route subscribers) | HR |
+| --- | --- | --- |
+| `driver_checked_in` | `trip_confirmed` | — |
+| `arrived` | `cab_arrived` | — |
+| `delay_detected` | `delay` | — |
+| `cancelled` | `trip_cancelled` (with the reason, if given) | — |
+| `missed_pickup` | `pickup_missed` | `missed_pickup` |
+| `missing_check_in` | — | `driver_not_checked_in` |
+| `early_departure_attempt` | — | `early_departure_attempt` |
+| `late_arrival` | — | `significant_delay`, only when at least `SIGNIFICANT_DELAY_MINUTES` (default 10) late |
+| `trip_not_completed` | — | `trip_not_completed` |
+
+API: `GET /api/notifications/hr`, `GET /api/notifications/employees/{id}`
+(both newest first, `?unread=true` to filter) and
+`POST /api/notifications/{id}/read`.
+
+Planned next: email/push delivery and delivery-success tracking.
 
 ## Key design decision: event-based GPS
 

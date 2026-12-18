@@ -33,6 +33,10 @@ such as a cab arriving at a pickup point.
   geofence-verified arrival, departure window enforcement, completion,
   cancellation, and a per-trip event audit trail
   ([state machine](docs/architecture.md#trip-state-machine))
+- Automatic exception detection (`/api/exceptions`): missing check-in, late
+  arrival, missed pickup and trip not completed, plus early departure
+  attempts, in one HR feed filterable by date, severity and type
+  ([rules](docs/architecture.md#exception-detection))
 - Domain model: employees, drivers, cabs, routes, schedules, trips, trip events
 - Database migrations with Alembic (timezone-aware timestamps)
 - Isolated test database for the API test suite

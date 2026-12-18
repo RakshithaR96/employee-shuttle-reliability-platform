@@ -35,6 +35,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 - `Base.metadata` has a constraint naming convention (`app/db/base.py`); don't name constraints ad hoc.
 - Time-dependent logic takes `now` from the `utc_now` dependency (`app/core/clock.py`); tests override it via `app.dependency_overrides[utc_now]`. Never call `datetime.now()` inside services.
 - Schedule departure times are wall-clock times in `SERVICE_TIMEZONE` (env, default `Asia/Kolkata`; `tzdata` is a dependency so this works on Windows).
+- Reliability exceptions are `TripEvent`s (types in `EXCEPTION_EVENT_TYPES`); `services/exceptions.py` must stay idempotent (each rule fires at most once per trip). Stored timestamps can come back naive from SQLite: compare them via `as_utc()`.
 - All timestamp columns are `DateTime(timezone=True)`; keep new ones the same and store UTC.
 - Tests still build the schema with `Base.metadata.create_all` (fast); the migration tests cover Alembic separately.
 - Backend lint/format is Ruff (`backend/pyproject.toml`). No frontend linter yet. CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `pytest` and `npm run build` on every push to `main` and every PR — run the same locally before pushing.

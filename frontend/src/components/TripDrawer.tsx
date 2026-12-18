@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
 
 import { api } from "../api/client";
-import type { TripException } from "../api/types";
+import type { Incident, TripException } from "../api/types";
 import { type TripRow, pickupFor } from "../lib/directory";
 import { DIRECTION_LABEL, STATUS_LABEL, clock, humanize, scheduleTime } from "../lib/format";
 import { liveState, minutesLate } from "../lib/live";
 import { CloseIcon } from "./icons";
+import { IncidentList } from "./Incidents";
 import { TripTimeline } from "./TripTimeline";
 import { ErrorBanner, SeverityBadge } from "./ui";
 
@@ -15,12 +16,13 @@ interface Props {
   row: TripRow;
   now: number;
   exceptions: TripException[];
+  incidents: Incident[];
   onClose: () => void;
   onChanged: () => void;
 }
 
 /** Slide-over with everything about one trip; opened by a single click on a slot. */
-export function TripDrawer({ row, now, exceptions, onClose, onChanged }: Props) {
+export function TripDrawer({ row, now, exceptions, incidents, onClose, onChanged }: Props) {
   const { trip, schedule, route, cab, driver } = row;
   const live = liveState(row, now);
   const late = minutesLate(trip, schedule.scheduled_departure);
@@ -103,9 +105,19 @@ export function TripDrawer({ row, now, exceptions, onClose, onChanged }: Props) 
           </section>
         )}
 
+        {incidents.length > 0 && (
+          <section>
+            <h3>Rider reports</h3>
+            <IncidentList incidents={incidents} rows={[row]} canResolve onChange={onChanged} />
+          </section>
+        )}
+
         <section>
           <h3>Timeline</h3>
-          <TripTimeline tripId={trip.id} refreshKey={`${trip.status}:${exceptions.length}`} />
+          <TripTimeline
+            tripId={trip.id}
+            refreshKey={`${trip.status}:${exceptions.length}:${incidents.map((i) => i.status).join()}`}
+          />
         </section>
 
         <ErrorBanner message={error} onClose={() => setError(null)} />

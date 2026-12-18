@@ -3,6 +3,7 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { Employee } from "../api/types";
 import { Inbox } from "../components/Inbox";
+import { IncidentList, ReportDialog } from "../components/Incidents";
 import { TripSlot } from "../components/TripSlot";
 import { Empty, ErrorBanner, Panel } from "../components/ui";
 import { type Directory, pickupFor, tripRows } from "../lib/directory";
@@ -55,13 +56,21 @@ function EmployeeHome({ employee, directory }: { employee: Employee; directory: 
   const now = useNow();
   const [error, setError] = useState<string | null>(null);
   const [toAdd, setToAdd] = useState("");
+  const [reporting, setReporting] = useState<number | null>(null);
+  const [notice, setNotice] = useState<string | null>(null);
 
   const myRoutes = useResource(() => api.employeeRoutes(employee.id), `routes:${employee.id}`);
   const trips = useResource(() => api.trips(today), `trips:${today}`, REFRESH_MS);
   const inbox = useResource(() => api.employeeInbox(employee.id), `inbox:${employee.id}`, REFRESH_MS);
+  const reports = useResource(
+    () => api.incidents({ employee_id: employee.id }),
+    `reports:${employee.id}`,
+    REFRESH_MS,
+  );
 
   const routeIds = new Set((myRoutes.data ?? []).map((r) => r.id));
   const rows = trips.data ? tripRows(trips.data, directory).filter((r) => routeIds.has(r.route.id)) : [];
+  const reportingRow = rows.find((r) => r.trip.id === reporting);
   const otherRoutes = [...directory.routes.values()].filter((r) => r.is_active && !routeIds.has(r.id));
 
   async function change(action: () => Promise<unknown>) {
@@ -77,6 +86,14 @@ function EmployeeHome({ employee, directory }: { employee: Employee; directory: 
   return (
     <>
       <ErrorBanner message={error ?? trips.error ?? myRoutes.error} onClose={() => setError(null)} />
+      {notice && (
+        <div className="notice" role="status">
+          {notice}
+          <button className="link" onClick={() => setNotice(null)}>
+            Dismiss
+          </button>
+        </div>
+      )}
       <div className="columns">
         <div className="stack">
           <Panel title="Today's shuttles">
@@ -94,6 +111,11 @@ function EmployeeHome({ employee, directory }: { employee: Employee; directory: 
                     row={row}
                     now={now}
                     subtitle={`${DIRECTION_LABEL[row.schedule.direction]} · from ${pickupFor(row.route, row.schedule.direction).name}`}
+                    footer={
+                      <button className="link" onClick={() => setReporting(row.trip.id)}>
+                        Report a problem
+                      </button>
+                    }
                   />
                 ))}
               </div>
@@ -143,8 +165,25 @@ function EmployeeHome({ employee, directory }: { employee: Employee; directory: 
           </Panel>
         </div>
 
-        <Inbox title="My notifications" notifications={inbox.data} onChange={inbox.reload} />
+        <div className="stack">
+          <Inbox title="My notifications" notifications={inbox.data} onChange={inbox.reload} />
+          <Panel title="My reports">
+            <IncidentList incidents={reports.data} rows={rows} showReporter={false} />
+          </Panel>
+        </div>
       </div>
+      {reportingRow && (
+        <ReportDialog
+          row={reportingRow}
+          employeeId={employee.id}
+          onClose={() => setReporting(null)}
+          onReported={() => {
+            setReporting(null);
+            setNotice("Thanks: your report was sent to HR.");
+            reports.reload();
+          }}
+        />
+      )}
     </>
   );
 }

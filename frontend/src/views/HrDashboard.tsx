@@ -5,6 +5,7 @@ import type { Severity, TripException } from "../api/types";
 import { ActivityLog } from "../components/ActivityLog";
 import { BoardIcon, DownloadIcon, ListIcon } from "../components/icons";
 import { Inbox } from "../components/Inbox";
+import { IncidentList } from "../components/Incidents";
 import { TripDrawer } from "../components/TripDrawer";
 import { TripSlot } from "../components/TripSlot";
 import { Count, Empty, ErrorBanner, SeverityBadge, StatusBadge } from "../components/ui";
@@ -25,7 +26,7 @@ const FILTERS: { id: Filter; label: string; tones: Tone[] | null }[] = [
   { id: "done", label: "Done", tones: ["ok", "muted"] },
 ];
 
-type SideTab = "activity" | "exceptions" | "inbox";
+type SideTab = "activity" | "exceptions" | "incidents" | "inbox";
 
 function summarize(rows: TripRow[], exceptions: TripException[]) {
   const lateTrips = new Set(exceptions.filter((e) => e.type === "late_arrival").map((e) => e.trip_id));
@@ -64,6 +65,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
   const exceptions = useResource(() => api.exceptions(date), date, REFRESH_MS);
   const activity = useResource(() => api.activity(date), date, REFRESH_MS);
   const inbox = useResource(() => api.hrInbox(), "hr", REFRESH_MS);
+  const incidents = useResource(() => api.incidents({ service_date: date }), `incidents:${date}`, REFRESH_MS);
 
   const rows = trips.data ? tripRows(trips.data, directory) : [];
   const allExceptions = exceptions.data ?? [];
@@ -74,6 +76,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
   for (const e of allExceptions) exceptionsByTrip.set(e.trip_id, [...(exceptionsByTrip.get(e.trip_id) ?? []), e]);
   const shownExceptions = severity === "all" ? allExceptions : allExceptions.filter((e) => e.severity === severity);
   const unread = inbox.data?.filter((n) => !n.read_at).length ?? 0;
+  const openIncidents = incidents.data?.filter((i) => i.status === "open").length ?? 0;
   const selectedRow = rows.find((r) => r.trip.id === selected);
 
   function reloadAll() {
@@ -81,6 +84,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
     exceptions.reload();
     activity.reload();
     inbox.reload();
+    incidents.reload();
   }
 
   async function run(action: () => Promise<string>) {
@@ -298,6 +302,9 @@ export function HrDashboard({ directory }: { directory: Directory }) {
             <button role="tab" aria-selected={side === "exceptions"} onClick={() => setSide("exceptions")}>
               Exceptions <Count value={allExceptions.length} tone="neutral" />
             </button>
+            <button role="tab" aria-selected={side === "incidents"} onClick={() => setSide("incidents")}>
+              Reports <Count value={openIncidents} />
+            </button>
             <button role="tab" aria-selected={side === "inbox"} onClick={() => setSide("inbox")}>
               HR inbox <Count value={unread} />
             </button>
@@ -344,6 +351,16 @@ export function HrDashboard({ directory }: { directory: Directory }) {
             </>
           )}
 
+          {side === "incidents" && (
+            <IncidentList
+              incidents={incidents.data}
+              rows={rows}
+              canResolve
+              onChange={reloadAll}
+              onSelectTrip={setSelected}
+            />
+          )}
+
           {side === "inbox" && <Inbox notifications={inbox.data} onChange={inbox.reload} embedded />}
         </section>
       </div>
@@ -353,6 +370,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
           row={selectedRow}
           now={now}
           exceptions={exceptionsByTrip.get(selectedRow.trip.id) ?? []}
+          incidents={incidents.data?.filter((i) => i.trip_id === selectedRow.trip.id) ?? []}
           onClose={() => setSelected(null)}
           onChanged={reloadAll}
         />

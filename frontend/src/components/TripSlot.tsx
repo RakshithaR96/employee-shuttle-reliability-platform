@@ -1,3 +1,5 @@
+import type { ReactNode } from "react";
+
 import { type TripRow, pickupFor } from "../lib/directory";
 import { DIRECTION_LABEL, STATUS_LABEL, scheduleTime } from "../lib/format";
 import { liveState } from "../lib/live";
@@ -11,6 +13,8 @@ interface Props {
   subtitle?: string;
   /** Hide the route name when the slot sits in a tray named after it. */
   showRoute?: boolean;
+  /** Extra controls under the slot (only for non-clickable slots). */
+  footer?: ReactNode;
   exceptionCount?: number;
 }
 
@@ -22,6 +26,7 @@ export function TripSlot({
   onSelect,
   subtitle,
   showRoute = true,
+  footer,
   exceptionCount = 0,
 }: Props) {
   const live = liveState(row, now);
@@ -49,6 +54,7 @@ export function TripSlot({
           </span>
         )}
       </div>
+      {footer && <div className="slot-footer">{footer}</div>}
       {live.progress !== null && (
         <div className={`slot-bar tone-${live.tone}`} aria-hidden>
           <span style={{ width: `${Math.round(live.progress * 100)}%` }} />

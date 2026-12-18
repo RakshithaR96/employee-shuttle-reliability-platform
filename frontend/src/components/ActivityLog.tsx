@@ -15,6 +15,8 @@ const TONE: Record<string, string> = {
   missed_pickup: "bad",
   early_departure_attempt: "bad",
   trip_not_completed: "bad",
+  issue_reported: "warn",
+  incident_resolved: "ok",
 };
 
 /** Live feed of every trip event of the day, newest first. */

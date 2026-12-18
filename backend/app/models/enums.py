@@ -33,6 +33,7 @@ class EventType(StrEnum):
     CANCELLED = "cancelled"
     # Exceptions raised by the reliability rules (app/services/exceptions.py).
     MISSING_CHECK_IN = "missing_check_in"
+    DELAY_DETECTED = "delay_detected"
     LATE_ARRIVAL = "late_arrival"
     MISSED_PICKUP = "missed_pickup"
     TRIP_NOT_COMPLETED = "trip_not_completed"
@@ -43,6 +44,7 @@ EXCEPTION_EVENT_TYPES = frozenset(
     {
         EventType.EARLY_DEPARTURE_ATTEMPT,
         EventType.MISSING_CHECK_IN,
+        EventType.DELAY_DETECTED,
         EventType.LATE_ARRIVAL,
         EventType.MISSED_PICKUP,
         EventType.TRIP_NOT_COMPLETED,

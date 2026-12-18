@@ -8,6 +8,7 @@ joins the trip's audit trail.
 All rules are relative to the schedule's planned departure D:
 
     D - late_checkin_threshold     no check-in or arrival yet   -> missing_check_in
+    D + grace                      not arrived yet              -> delay_detected
     arrival > D + grace                                         -> late_arrival
     D + missed_pickup_after        still not arrived            -> missed_pickup
                                                                    (trip becomes missed)
@@ -36,6 +37,7 @@ from app.services.trips import (
 
 SEVERITY: dict[str, Severity] = {
     EventType.MISSING_CHECK_IN: Severity.WARNING,
+    EventType.DELAY_DETECTED: Severity.WARNING,
     EventType.LATE_ARRIVAL: Severity.WARNING,
     EventType.MISSED_PICKUP: Severity.ALERT,
     EventType.TRIP_NOT_COMPLETED: Severity.ALERT,
@@ -76,7 +78,7 @@ def _evaluate_trip(
             new.append(record_event(db, trip, event_type, now, metadata=details))
             raised.add(event_type)
 
-    # Missed pickup first: once it fires, a missing check-in warning adds nothing.
+    # Missed pickup first: once it fires, the earlier warnings add nothing.
     missed_at = departure_at + timedelta(minutes=settings.MISSED_PICKUP_AFTER_MINUTES)
     if trip.status in NOT_YET_ARRIVED and now >= missed_at:
         fire(
@@ -87,7 +89,7 @@ def _evaluate_trip(
             },
         )
         trip.status = TripStatus.MISSED
-        raised.add(EventType.MISSING_CHECK_IN)
+        raised.update({EventType.MISSING_CHECK_IN, EventType.DELAY_DETECTED})
 
     checkin_due = departure_at - timedelta(
         minutes=schedule.late_checkin_threshold_minutes
@@ -99,6 +101,12 @@ def _evaluate_trip(
         )
 
     late_after = departure_at + timedelta(minutes=settings.LATE_ARRIVAL_GRACE_MINUTES)
+    if trip.status in NOT_YET_ARRIVED and now > late_after:
+        fire(
+            EventType.DELAY_DETECTED,
+            {"minutes_after_departure": to_minutes(now - departure_at)},
+        )
+
     if trip.actual_arrival_at is not None:
         arrived_at = as_utc(trip.actual_arrival_at)
         if arrived_at > late_after:

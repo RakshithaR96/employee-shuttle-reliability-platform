@@ -1,7 +1,7 @@
 """Reliability rules and the HR exceptions feed.
 
 Every trip here departs at 08:30 IST (03:00 UTC) with the default thresholds:
-check-in due 08:25, late arrival after 08:32, pickup missed at 08:45, and
+check-in due 08:25, delayed / late arrival after 08:32, pickup missed at 08:45, and
 completion due two hours after departure.
 """
 
@@ -105,6 +105,46 @@ def test_exception_joins_the_trip_audit_trail(
 
     assert types([{"type": e["event_type"]} for e in events]) == ["missing_check_in"]
     assert events[0]["latitude"] is None
+
+
+# ------------------------------------------------------------ delay detected
+
+
+def test_no_delay_within_grace(client: TestClient, clock: Clock, trip_id: int) -> None:
+    client.post(f"/api/trips/{trip_id}/check-in")
+    clock.now = at(3, 2)  # 08:32 IST
+
+    assert evaluate(client) == []
+
+
+def test_delay_detected_once_cab_is_past_grace(
+    client: TestClient, clock: Clock, trip_id: int
+) -> None:
+    client.post(f"/api/trips/{trip_id}/check-in")
+    clock.now = at(3, 3)  # 08:33 IST
+
+    raised = evaluate(client)
+
+    assert types(raised) == ["delay_detected"]
+    assert raised[0]["severity"] == "warning"
+    assert raised[0]["details"] == {"minutes_after_departure": 3.0}
+    clock.now = at(3, 5)
+    assert evaluate(client) == []
+
+
+def test_delay_then_missed_pickup(
+    client: TestClient, clock: Clock, trip_id: int
+) -> None:
+    client.post(f"/api/trips/{trip_id}/check-in")
+    clock.now = at(3, 3)
+    evaluate(client)
+    clock.now = at(3, 15)
+    evaluate(client)
+
+    assert types(client.get("/api/exceptions").json()) == [
+        "missed_pickup",
+        "delay_detected",
+    ]
 
 
 # ------------------------------------------------------------ late arrival

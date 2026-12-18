@@ -47,7 +47,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 ## Project shape
 
 - `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, employees, routes, schedules, trips, exceptions, notifications; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
-- `frontend/src`: Vite + React 19 + TS, no router or UI library. `App.tsx` switches three views by URL hash (`views/`: HR dashboard, employee, driver); `api/client.ts` is the only place that calls the backend; `lib/` holds the data hook, trip joins and formatting. The dev server proxies `/api` to :8000.
+- `frontend/src`: Vite + React 19 + TS, no router or UI library. `App.tsx` switches three views by URL hash (`views/`: HR operations board, employee, driver) next to a collapsible `Sidebar`; live timers come from `lib/live.ts` (`useNow`, `liveState`), CSV export from `lib/report.ts`; `api/client.ts` is the only place that calls the backend; `lib/` holds the data hook, trip joins and formatting. The dev server proxies `/api` to :8000.
 - Routes are metro-office pairs: `office_to_metro` trips pick up at the route's *destination*. Use `pickup_point()` (`services/geo.py`) / `pickupFor()` (`frontend/src/lib/directory.ts`), never `route.pickup_*` directly.
 - `docs/`: `architecture.md`, `data-model.md`, `development.md`, `requirements.md`. Executable config beats these if they drift.
 

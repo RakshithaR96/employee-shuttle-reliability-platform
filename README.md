@@ -26,6 +26,7 @@ such as a cab arriving at a pickup point.
 ## Current status
 
 - Health endpoint: `GET /api/health`
+- Activity log of every trip event on a date (`GET /api/events?service_date=`)
 - Core resource APIs: create, list and fetch
   - cabs (`/api/cabs`)
   - drivers (`/api/drivers`)
@@ -50,12 +51,17 @@ such as a cab arriving at a pickup point.
 - Isolated test database for the API test suite
 - CI on every push and pull request
 - Web app with three views:
-  - **HR dashboard:** the day's trips with per-trip event timelines, summary
-    tiles, the exceptions feed and the HR inbox
-  - **Employee:** today's shuttles on their routes, route subscriptions and
-    notifications ([screenshot](docs/screenshots/employee-view.png))
+  - **HR operations board:** each route is a tray of trip slots, colour-coded
+    by state, with live timers (departs in, at pickup for, on the way for).
+    One click opens a trip drawer with its timeline and a cancel action
+    ([screenshot](docs/screenshots/trip-drawer.png)). Alongside: a live
+    activity log, the exceptions feed, the HR inbox, summary tiles, filters
+    and CSV export of the day's trips and exceptions
+  - **Employee:** today's shuttles on their routes as live slots, route
+    subscriptions and notifications
+    ([screenshot](docs/screenshots/employee-view.png))
   - **Driver:** check in, arrive (one location reading, on tap), depart,
-    complete and cancel
+    complete and cancel, with the next step highlighted
 - Demo seed script (`backend/scripts/seed_demo.py`)
 
 ## Project structure

@@ -32,6 +32,19 @@ ruff format .
 
 Tests use a throwaway SQLite database and never touch the development database.
 
+### Demo data
+
+With the API running, fill an empty database with demo routes, cabs,
+drivers, schedules, employees and today's trips:
+
+```bash
+python scripts/seed_demo.py                  # targets http://localhost:8000
+python scripts/seed_demo.py --base-url URL   # another server
+```
+
+It refuses to run if routes already exist. To start over, delete
+`backend/shuttle_dev.db` and run `alembic upgrade head`.
+
 ## Frontend
 
 ```bash
@@ -40,6 +53,21 @@ npm install
 npm run dev      # http://localhost:5173
 npm run build    # type-check and production build
 ```
+
+The dev server proxies `/api` to the backend on `http://localhost:8000`
+(`vite.config.ts`), so start the backend first. The app has three views,
+switched with the tabs (or `#hr`, `#employee`, `#driver` in the URL):
+
+- **HR dashboard:** pick a service date, generate its trips, run the
+  reliability checks, expand a trip to see its event timeline. Refreshes
+  every 30 seconds.
+- **Employee:** a demo switcher picks the employee (there is no sign-in yet).
+- **Driver:** the arrival button reads the device location once. Leave the
+  demo toggle on to send the pickup point's coordinates instead, so arrival
+  passes the geofence on a laptop.
+
+Times are shown in `Asia/Kolkata`, matching the backend's default
+`SERVICE_TIMEZONE` (`src/lib/format.ts`).
 
 ## PostgreSQL
 
@@ -86,5 +114,6 @@ added have no migration history. Delete `backend/shuttle_dev.db` (or run
 
 ## Privacy
 
-The application does not continuously track drivers. GPS verification will be
-introduced later as an event-based capability for defined trip events.
+The application does not continuously track drivers. Location is read once,
+when the driver taps Arrived, and stored only if it is inside the pickup
+geofence.

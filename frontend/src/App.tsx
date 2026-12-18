@@ -1,39 +1,45 @@
-const features = [
-  {
-    title: "Scheduled",
-    description: "Trips are driven by configured schedules and routes.",
-  },
-  {
-    title: "Verified",
-    description: "Location is checked only when a driver records a key event.",
-  },
-  {
-    title: "Observable",
-    description: "HR gets reliable trip history and exception signals.",
-  },
-];
+import { useEffect, useState } from "react";
+
+import { Sidebar, VIEWS, type ViewId } from "./components/Sidebar";
+import { ErrorBanner } from "./components/ui";
+import { loadDirectory } from "./lib/directory";
+import { useResource } from "./lib/useResource";
+import { DriverView } from "./views/DriverView";
+import { EmployeeView } from "./views/EmployeeView";
+import { HrDashboard } from "./views/HrDashboard";
+
+function viewFromHash(): ViewId {
+  const hash = window.location.hash.slice(1);
+  return VIEWS.some((v) => v.id === hash) ? (hash as ViewId) : "hr";
+}
 
 function App() {
+  const [view, setView] = useState<ViewId>(viewFromHash);
+  // Routes, schedules, cabs and drivers change rarely: load once per view switch.
+  const directory = useResource(loadDirectory, `directory:${view}`);
+
+  useEffect(() => {
+    const onHash = () => setView(viewFromHash());
+    window.addEventListener("hashchange", onHash);
+    return () => window.removeEventListener("hashchange", onHash);
+  }, []);
+
   return (
-    <main className="shell">
-      <section className="hero">
-        <p className="eyebrow">Employee Shuttle Reliability Platform</p>
-        <h1>Reliable transport, without continuous tracking.</h1>
-        <p className="subtitle">
-          Privacy-first shuttle scheduling, event-based pickup verification,
-          alerts, and operational insights.
-        </p>
-        <div className="cards">
-          {features.map((feature, index) => (
-            <article key={feature.title}>
-              <span>{String(index + 1).padStart(2, "0")}</span>
-              <h2>{feature.title}</h2>
-              <p>{feature.description}</p>
-            </article>
-          ))}
-        </div>
-      </section>
-    </main>
+    <div className="app">
+      <Sidebar current={view} />
+      <main className="content">
+        <ErrorBanner message={directory.error} />
+        {directory.data ? (
+          <>
+            {view === "hr" && <HrDashboard directory={directory.data} />}
+            {view === "employee" && <EmployeeView directory={directory.data} />}
+            {view === "driver" && <DriverView directory={directory.data} />}
+          </>
+        ) : (
+          !directory.error && <p className="empty">Loading…</p>
+        )}
+      </main>
+    </div>
   );
 }
 

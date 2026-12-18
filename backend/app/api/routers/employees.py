@@ -4,7 +4,10 @@ from sqlalchemy.exc import IntegrityError
 
 from app.api.deps import DbSession
 from app.models.employee import Employee
+from app.models.route import Route
+from app.models.subscription import RouteSubscription
 from app.schemas.employee import EmployeeCreate, EmployeeResponse
+from app.schemas.route import RouteResponse
 
 router = APIRouter(prefix="/employees", tags=["Employees"])
 
@@ -30,8 +33,7 @@ def list_employees(db: DbSession) -> list[Employee]:
     return list(db.scalars(select(Employee).order_by(Employee.id)).all())
 
 
-@router.get("/{employee_id}", response_model=EmployeeResponse)
-def get_employee(employee_id: int, db: DbSession) -> Employee:
+def _get_employee(db: DbSession, employee_id: int) -> Employee:
     employee = db.get(Employee, employee_id)
     if employee is None:
         raise HTTPException(
@@ -39,3 +41,21 @@ def get_employee(employee_id: int, db: DbSession) -> Employee:
             detail="Employee not found.",
         )
     return employee
+
+
+@router.get("/{employee_id}", response_model=EmployeeResponse)
+def get_employee(employee_id: int, db: DbSession) -> Employee:
+    return _get_employee(db, employee_id)
+
+
+@router.get("/{employee_id}/routes", response_model=list[RouteResponse])
+def list_employee_routes(employee_id: int, db: DbSession) -> list[Route]:
+    """The routes this employee subscribes to."""
+    _get_employee(db, employee_id)
+    statement = (
+        select(Route)
+        .join(RouteSubscription, RouteSubscription.route_id == Route.id)
+        .where(RouteSubscription.employee_id == employee_id)
+        .order_by(Route.id)
+    )
+    return list(db.scalars(statement).all())

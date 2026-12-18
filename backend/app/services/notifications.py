@@ -31,6 +31,7 @@ from app.models.route import Route
 from app.models.schedule import Schedule
 from app.models.subscription import RouteSubscription
 from app.models.trip import Trip, TripEvent
+from app.services.geo import pickup_point
 
 Details = dict[str, object]
 
@@ -45,7 +46,8 @@ class TripContext:
         assert route is not None
         self.route_id = route.id
         self.route = route.name
-        self.pickup = route.pickup_name
+        # The pickup side depends on direction (the office for office_to_metro).
+        self.pickup = pickup_point(route, schedule.direction).name
         self.time = schedule.scheduled_departure.strftime("%H:%M")
         self.date = trip.service_date.isoformat()
 

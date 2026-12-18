@@ -6,6 +6,8 @@ Privacy-preserving employee shuttle management for reliable scheduling,
 event-based pickup verification, automated alerts, analytics, and future
 AI-assisted transport insights.
 
+![HR dashboard](docs/screenshots/hr-dashboard.png)
+
 ## Privacy principle
 
 The platform is designed around **event-based location verification**, not
@@ -24,6 +26,7 @@ such as a cab arriving at a pickup point.
 ## Current status
 
 - Health endpoint: `GET /api/health`
+- Activity log of every trip event on a date (`GET /api/events?service_date=`)
 - Core resource APIs: create, list and fetch
   - cabs (`/api/cabs`)
   - drivers (`/api/drivers`)
@@ -38,7 +41,7 @@ such as a cab arriving at a pickup point.
   attempts, in one HR feed filterable by date, severity and type
   ([rules](docs/architecture.md#exception-detection))
 - Employees API and route subscriptions (`/api/employees`,
-  `/api/routes/{id}/subscribers`)
+  `/api/routes/{id}/subscribers`, `/api/employees/{id}/routes`)
 - In-app notifications (`/api/notifications`): riders hear about trip
   confirmed, cab arrived, delays, cancellations and missed pickups; HR gets
   check-in, early departure, missed pickup, significant delay and
@@ -47,7 +50,19 @@ such as a cab arriving at a pickup point.
 - Database migrations with Alembic (timezone-aware timestamps)
 - Isolated test database for the API test suite
 - CI on every push and pull request
-- Landing page for the web frontend
+- Web app with three views:
+  - **HR operations board:** each route is a tray of trip slots, colour-coded
+    by state, with live timers (departs in, at pickup for, on the way for).
+    One click opens a trip drawer with its timeline and a cancel action
+    ([screenshot](docs/screenshots/trip-drawer.png)). Alongside: a live
+    activity log, the exceptions feed, the HR inbox, summary tiles, filters
+    and CSV export of the day's trips and exceptions
+  - **Employee:** today's shuttles on their routes as live slots, route
+    subscriptions and notifications
+    ([screenshot](docs/screenshots/employee-view.png))
+  - **Driver:** check in, arrive (one location reading, on tap), depart,
+    complete and cancel, with the next step highlighted
+- Demo seed script (`backend/scripts/seed_demo.py`)
 
 ## Project structure
 
@@ -57,13 +72,18 @@ backend/
     api/        # routers (HTTP layer)
     db/         # engine, session, declarative base
     models/     # SQLAlchemy models
-    services/   # domain logic (trip lifecycle, geofence)
+    services/   # domain logic (trips, geofence, exceptions, notifications)
     core/       # settings and clock
     schemas/    # Pydantic request/response schemas
   migrations/   # Alembic migration scripts
+  scripts/      # demo seed script
   tests/
 frontend/
   src/
+    api/        # typed API client
+    components/ # shared UI (inbox, timeline, badges)
+    lib/        # data hook, formatting, trip joins
+    views/      # HR dashboard, employee and driver views
 docs/           # requirements, architecture, data model, dev guide
 ```
 
@@ -78,10 +98,13 @@ pip install -r requirements-dev.txt
 alembic upgrade head             # create the database schema
 uvicorn app.main:app --reload    # http://localhost:8000/docs
 
+# Demo data (in a second terminal, from backend/, with the API running)
+python scripts/seed_demo.py
+
 # Frontend
 cd frontend
 npm install
-npm run dev                      # http://localhost:5173
+npm run dev                      # http://localhost:5173 (proxies /api to :8000)
 ```
 
 Full setup, including PostgreSQL via Docker, is in

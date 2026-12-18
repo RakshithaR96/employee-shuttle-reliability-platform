@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { Sidebar, VIEWS, type ViewId } from "./components/Sidebar";
 import { ErrorBanner } from "./components/ui";
 import { loadDirectory } from "./lib/directory";
 import { useResource } from "./lib/useResource";
@@ -7,58 +8,32 @@ import { DriverView } from "./views/DriverView";
 import { EmployeeView } from "./views/EmployeeView";
 import { HrDashboard } from "./views/HrDashboard";
 
-const TABS = [
-  { id: "hr", label: "HR dashboard" },
-  { id: "employee", label: "Employee" },
-  { id: "driver", label: "Driver" },
-] as const;
-
-type Tab = (typeof TABS)[number]["id"];
-
-function tabFromHash(): Tab {
+function viewFromHash(): ViewId {
   const hash = window.location.hash.slice(1);
-  return TABS.some((t) => t.id === hash) ? (hash as Tab) : "hr";
+  return VIEWS.some((v) => v.id === hash) ? (hash as ViewId) : "hr";
 }
 
 function App() {
-  const [tab, setTab] = useState<Tab>(tabFromHash);
-  // Routes, schedules, cabs and drivers change rarely: load once per tab switch.
-  const directory = useResource(loadDirectory, `directory:${tab}`);
+  const [view, setView] = useState<ViewId>(viewFromHash);
+  // Routes, schedules, cabs and drivers change rarely: load once per view switch.
+  const directory = useResource(loadDirectory, `directory:${view}`);
 
   useEffect(() => {
-    const onHash = () => setTab(tabFromHash());
+    const onHash = () => setView(viewFromHash());
     window.addEventListener("hashchange", onHash);
     return () => window.removeEventListener("hashchange", onHash);
   }, []);
 
   return (
     <div className="app">
-      <header className="topbar">
-        <div className="brand">
-          <span className="logo" aria-hidden>
-            ⬢
-          </span>
-          <div>
-            <strong>Shuttle Reliability</strong>
-            <span className="muted small">Event-based verification · no live tracking</span>
-          </div>
-        </div>
-        <nav className="tabs" aria-label="Views">
-          {TABS.map((t) => (
-            <a key={t.id} href={`#${t.id}`} className={t.id === tab ? "active" : undefined}>
-              {t.label}
-            </a>
-          ))}
-        </nav>
-      </header>
-
+      <Sidebar current={view} />
       <main className="content">
         <ErrorBanner message={directory.error} />
         {directory.data ? (
           <>
-            {tab === "hr" && <HrDashboard directory={directory.data} />}
-            {tab === "employee" && <EmployeeView directory={directory.data} />}
-            {tab === "driver" && <DriverView directory={directory.data} />}
+            {view === "hr" && <HrDashboard directory={directory.data} />}
+            {view === "employee" && <EmployeeView directory={directory.data} />}
+            {view === "driver" && <DriverView directory={directory.data} />}
           </>
         ) : (
           !directory.error && <p className="empty">Loading…</p>

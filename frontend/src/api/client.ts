@@ -72,6 +72,8 @@ export const api = {
   generateTrips: (serviceDate: string) =>
     post<Trip[]>("/trips/generate", { service_date: serviceDate }),
   tripEvents: (tripId: number) => get<TripEvent[]>(`/trips/${tripId}/events`),
+  activity: (serviceDate: string, limit = 200) =>
+    get<TripEvent[]>(`/events${query({ service_date: serviceDate, limit })}`),
   checkIn: (tripId: number) => post<Trip>(`/trips/${tripId}/check-in`),
   arrive: (tripId: number, latitude: number, longitude: number) =>
     post<Trip>(`/trips/${tripId}/arrive`, { latitude, longitude }),

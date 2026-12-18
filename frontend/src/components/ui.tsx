@@ -49,6 +49,6 @@ export function Empty({ children }: { children: ReactNode }) {
   return <p className="empty">{children}</p>;
 }
 
-export function Count({ value }: { value: number }) {
-  return value > 0 ? <span className="count">{value}</span> : null;
+export function Count({ value, tone = "alert" }: { value: number; tone?: "alert" | "neutral" }) {
+  return value > 0 ? <span className={`count ${tone}`}>{value}</span> : null;
 }

@@ -6,6 +6,7 @@ import { TripTimeline } from "../components/TripTimeline";
 import { Empty, ErrorBanner, Panel, StatusBadge } from "../components/ui";
 import { type Directory, type PickupPoint, type TripRow, pickupFor, tripRows } from "../lib/directory";
 import { DIRECTION_LABEL, scheduleTime, serviceToday } from "../lib/format";
+import { liveState, useNow } from "../lib/live";
 import { useResource } from "../lib/useResource";
 
 /**
@@ -34,8 +35,14 @@ export function DriverView({ directory }: { directory: Directory }) {
 
   return (
     <div className="view">
-      <div className="toolbar">
-        <label>
+      <div className="page-head">
+        <div>
+          <h1>Today's trips</h1>
+          <p className="muted small">
+            Location is read once, only when you tap Arrived, to check you are at the pickup point.
+          </p>
+        </div>
+        <label className="field">
           Driver
           <select
             value={driver?.id ?? ""}
@@ -49,9 +56,6 @@ export function DriverView({ directory }: { directory: Directory }) {
             ))}
           </select>
         </label>
-        <p className="muted small">
-          Location is read once, only when you tap Arrived, to check you are at the pickup point.
-        </p>
       </div>
       {drivers.length === 0 ? (
         <Empty>No drivers yet. Run the demo seed script or add drivers through the API.</Empty>
@@ -66,6 +70,7 @@ function DriverTrips({ driver, directory }: { driver: Driver; directory: Directo
   const today = serviceToday();
   const trips = useResource(() => api.trips(today), `trips:${today}`, 30_000);
   const [simulate, setSimulate] = useState(true);
+  const now = useNow();
   const [error, setError] = useState<string | null>(null);
 
   const rows = trips.data
@@ -93,7 +98,7 @@ function DriverTrips({ driver, directory }: { driver: Driver; directory: Directo
       {trips.data && rows.length === 0 && <Empty>No trips for {driver.name} today.</Empty>}
       <div className="driver-grid">
         {rows.map((row) => (
-          <DriverTripCard key={row.trip.id} row={row} simulate={simulate} act={act} />
+          <DriverTripCard key={row.trip.id} row={row} now={now} simulate={simulate} act={act} />
         ))}
       </div>
     </>
@@ -102,10 +107,12 @@ function DriverTrips({ driver, directory }: { driver: Driver; directory: Directo
 
 function DriverTripCard({
   row,
+  now,
   simulate,
   act,
 }: {
   row: TripRow;
+  now: number;
   simulate: boolean;
   act: (action: () => Promise<Trip>) => Promise<void>;
 }) {
@@ -114,6 +121,11 @@ function DriverTripCard({
   const [passengers, setPassengers] = useState("");
   const id = trip.id;
   const s = trip.status;
+  const live = liveState(row, now);
+  // The one button the driver needs next is the primary one.
+  const next =
+    s === "scheduled" ? "check-in" : s === "driver_checked_in" ? "arrive" : s === "arrived" ? "depart" : s === "departed" ? "complete" : null;
+  const style = (step: string) => (step === next ? undefined : "secondary");
 
   return (
     <Panel
@@ -124,15 +136,17 @@ function DriverTripCard({
       }
       actions={<StatusBadge status={s} />}
     >
+      <div className={`live-banner tone-${live.tone}`}>{live.text}</div>
       <p className="muted small">
         {DIRECTION_LABEL[schedule.direction]} · pickup at {pickup.name}
         {cab && ` · ${cab.display_name}, ${cab.capacity} seats`}
       </p>
       <div className="actions">
-        <button disabled={s !== "scheduled"} onClick={() => act(() => api.checkIn(id))}>
+        <button className={style("check-in")} disabled={s !== "scheduled"} onClick={() => act(() => api.checkIn(id))}>
           Check in
         </button>
         <button
+          className={style("arrive")}
           disabled={s !== "scheduled" && s !== "driver_checked_in"}
           onClick={() =>
             act(async () => {
@@ -143,7 +157,7 @@ function DriverTripCard({
         >
           Arrived at pickup
         </button>
-        <button disabled={s !== "arrived"} onClick={() => act(() => api.depart(id))}>
+        <button className={style("depart")} disabled={s !== "arrived"} onClick={() => act(() => api.depart(id))}>
           Depart
         </button>
         <span className="inline-form">
@@ -158,6 +172,7 @@ function DriverTripCard({
             aria-label="Passenger count"
           />
           <button
+            className={style("complete")}
             disabled={s !== "departed"}
             onClick={() => act(() => api.complete(id, passengers === "" ? undefined : Number(passengers)))}
           >

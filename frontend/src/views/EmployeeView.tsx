@@ -3,9 +3,11 @@ import { useState } from "react";
 import { api } from "../api/client";
 import type { Employee } from "../api/types";
 import { Inbox } from "../components/Inbox";
-import { Empty, ErrorBanner, Panel, StatusBadge } from "../components/ui";
+import { TripSlot } from "../components/TripSlot";
+import { Empty, ErrorBanner, Panel } from "../components/ui";
 import { type Directory, pickupFor, tripRows } from "../lib/directory";
-import { DIRECTION_LABEL, clock, scheduleTime, serviceToday } from "../lib/format";
+import { DIRECTION_LABEL, serviceToday } from "../lib/format";
+import { useNow } from "../lib/live";
 import { useResource } from "../lib/useResource";
 
 const REFRESH_MS = 20_000;
@@ -19,8 +21,12 @@ export function EmployeeView({ directory }: { directory: Directory }) {
 
   return (
     <div className="view">
-      <div className="toolbar">
-        <label>
+      <div className="page-head">
+        <div>
+          <h1>My shuttles</h1>
+          <p className="muted small">Demo switcher: the real app would show the signed-in employee.</p>
+        </div>
+        <label className="field">
           Viewing as
           <select
             value={employee?.id ?? ""}
@@ -34,7 +40,6 @@ export function EmployeeView({ directory }: { directory: Directory }) {
             ))}
           </select>
         </label>
-        <p className="muted small">Demo switcher: the real app would show the signed-in employee.</p>
       </div>
       <ErrorBanner message={employees.error} />
       {employees.data && list.length === 0 && (
@@ -47,6 +52,7 @@ export function EmployeeView({ directory }: { directory: Directory }) {
 
 function EmployeeHome({ employee, directory }: { employee: Employee; directory: Directory }) {
   const today = serviceToday();
+  const now = useNow();
   const [error, setError] = useState<string | null>(null);
   const [toAdd, setToAdd] = useState("");
 
@@ -81,24 +87,16 @@ function EmployeeHome({ employee, directory }: { employee: Employee; directory: 
                   : "No shuttles on your routes today."}
               </Empty>
             ) : (
-              <ul className="trip-cards">
+              <div className="slots">
                 {rows.map((row) => (
-                  <li key={row.trip.id}>
-                    <div className="trip-time mono">{scheduleTime(row.schedule.scheduled_departure)}</div>
-                    <div className="trip-body">
-                      <strong>{row.route.name}</strong>
-                      <span className="muted small">
-                        {DIRECTION_LABEL[row.schedule.direction]} · pickup at {pickupFor(row.route, row.schedule.direction).name}
-                        {row.cab && ` · ${row.cab.display_name} (${row.cab.registration_number})`}
-                      </span>
-                      {row.trip.actual_arrival_at && (
-                        <span className="small">Cab arrived at {clock(row.trip.actual_arrival_at)}</span>
-                      )}
-                    </div>
-                    <StatusBadge status={row.trip.status} />
-                  </li>
+                  <TripSlot
+                    key={row.trip.id}
+                    row={row}
+                    now={now}
+                    subtitle={`${DIRECTION_LABEL[row.schedule.direction]} · from ${pickupFor(row.route, row.schedule.direction).name}`}
+                  />
                 ))}
-              </ul>
+              </div>
             )}
           </Panel>
 

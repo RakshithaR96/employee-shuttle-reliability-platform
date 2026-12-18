@@ -6,13 +6,15 @@ import { clock, humanize } from "../lib/format";
 import { Count, Empty, ErrorBanner, Panel } from "./ui";
 
 interface Props {
-  title: string;
+  title?: string;
   notifications: Notification[] | null;
   onChange: () => void;
+  /** Render without its own panel (inside a tabbed panel). */
+  embedded?: boolean;
 }
 
 /** A notification inbox (HR's shared one or one employee's). */
-export function Inbox({ title, notifications, onChange }: Props) {
+export function Inbox({ title = "Notifications", notifications, onChange, embedded = false }: Props) {
   const [error, setError] = useState<string | null>(null);
   const [unreadOnly, setUnreadOnly] = useState(false);
 
@@ -28,33 +30,24 @@ export function Inbox({ title, notifications, onChange }: Props) {
     }
   }
 
-  return (
-    <Panel
-      title={
-        <>
-          {title} <Count value={unread.length} />
-        </>
-      }
-      actions={
-        <>
-          <label className="toggle">
-            <input
-              type="checkbox"
-              checked={unreadOnly}
-              onChange={(e) => setUnreadOnly(e.target.checked)}
-            />
-            Unread only
-          </label>
-          <button
-            className="secondary"
-            disabled={unread.length === 0}
-            onClick={() => markRead(unread.map((n) => n.id))}
-          >
-            Mark all read
-          </button>
-        </>
-      }
-    >
+  const actions = (
+    <>
+      <label className="toggle">
+        <input type="checkbox" checked={unreadOnly} onChange={(e) => setUnreadOnly(e.target.checked)} />
+        Unread only
+      </label>
+      <button
+        className="secondary"
+        disabled={unread.length === 0}
+        onClick={() => markRead(unread.map((n) => n.id))}
+      >
+        Mark all read
+      </button>
+    </>
+  );
+
+  const list = (
+    <>
       <ErrorBanner message={error} onClose={() => setError(null)} />
       {notifications === null ? (
         <Empty>Loading…</Empty>
@@ -78,6 +71,28 @@ export function Inbox({ title, notifications, onChange }: Props) {
           ))}
         </ul>
       )}
+    </>
+  );
+
+  if (embedded) {
+    return (
+      <>
+        <div className="panel-actions">{actions}</div>
+        {list}
+      </>
+    );
+  }
+
+  return (
+    <Panel
+      title={
+        <>
+          {title} <Count value={unread.length} />
+        </>
+      }
+      actions={actions}
+    >
+      {list}
     </Panel>
   );
 }

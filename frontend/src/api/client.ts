@@ -1,4 +1,5 @@
 import type {
+  Analytics,
   Cab,
   Driver,
   Employee,
@@ -105,6 +106,8 @@ export const api = {
     get<Incident[]>(`/incidents${query(filters)}`),
   resolveIncident: (incidentId: number, note?: string) =>
     post<Incident>(`/incidents/${incidentId}/resolve`, { note: note || null }),
+
+  analytics: (start: string, end: string) => get<Analytics>(`/analytics${query({ start, end })}`),
 
   hrInbox: (unread = false) => get<Notification[]>(`/notifications/hr${query({ unread })}`),
   employeeInbox: (employeeId: number, unread = false) =>

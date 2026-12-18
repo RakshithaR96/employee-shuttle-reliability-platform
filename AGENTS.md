@@ -11,6 +11,7 @@ pip install -r requirements-dev.txt
 alembic upgrade head            # create/upgrade the DB schema (required before first run)
 uvicorn app.main:app --reload   # API on :8000, http://localhost:8000/api/health
 python scripts/seed_demo.py     # demo data into an empty DB (API must be running)
+python scripts/simulate_history.py  # past weeks of trips for analytics (writes the DB directly)
 pytest                          # config in backend/pytest.ini (pythonpath=., testpaths=tests)
 pytest tests/test_cabs_api.py::test_create_cab  # single test
 ruff check . && ruff format .   # lint + format (config in backend/pyproject.toml)
@@ -39,7 +40,7 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 - The app sweeps the reliability rules in the background every `RELIABILITY_CHECK_INTERVAL_SECONDS` (lifespan in `app/main.py`, `services/scheduler.py`). `tests/conftest.py` sets it to 0 so tests never sweep on the real clock.
 - Reliability exceptions are `TripEvent`s (types in `EXCEPTION_EVENT_TYPES`); `services/exceptions.py` must stay idempotent (each rule fires at most once per trip). Stored timestamps can come back naive from SQLite: compare them via `as_utc()`.
 - Notifications are created inside `record_event` (`services/notifications.py`), in the same transaction as their event; don't create them anywhere else.
-- All timestamp columns are `DateTime(timezone=True)`; keep new ones the same and store UTC.
+- All timestamp columns are `DateTime(timezone=True)`; keep new ones the same and store UTC. Services store the `now` they are given: always pass UTC (SQLite drops the timezone, so an IST time would be read back as UTC).
 - Tests still build the schema with `Base.metadata.create_all` (fast); the migration tests cover Alembic separately.
 - Backend lint/format is Ruff (`backend/pyproject.toml`). No frontend linter yet. CI (`.github/workflows/ci.yml`) runs `ruff check`, `ruff format --check`, `pytest` and `npm run build` on every push to `main` and every PR — run the same locally before pushing.
 - `requirements.txt` is runtime-only (Docker image); dev/test tools live in `requirements-dev.txt`.
@@ -47,8 +48,8 @@ DB: `docker compose up -d db` (Postgres 17 on :5432, db/user/pass all `shuttle`/
 
 ## Project shape
 
-- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (cabs, drivers, employees, events, routes, schedules, trips, exceptions, incidents, notifications; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
-- `frontend/src`: Vite + React 19 + TS, no router or UI library. `App.tsx` switches three views by URL hash (`views/`: HR operations board, employee, driver) next to a collapsible `Sidebar`; live timers come from `lib/live.ts` (`useNow`, `liveState`), CSV export from `lib/report.ts`; `api/client.ts` is the only place that calls the backend; `lib/` holds the data hook, trip joins and formatting. The dev server proxies `/api` to :8000.
+- `backend/app`: FastAPI app. Entry: `app/main.py`. Routers in `app/api/routers/` (analytics, cabs, drivers, employees, events, routes, schedules, trips, exceptions, incidents, notifications; shared `DbSession` dependency in `app/api/deps.py`), domain logic in `app/services/` (routers stay thin and map service exceptions to HTTP codes), settings/clock in `app/core/`, SQLAlchemy models in `app/models/`, Pydantic schemas in `app/schemas/`, session/engine in `app/db/`.
+- `frontend/src`: Vite + React 19 + TS, no router or UI library. `App.tsx` switches four views by URL hash (`views/`: HR operations board, analytics, employee, driver) next to a collapsible `Sidebar`; live timers come from `lib/live.ts` (`useNow`, `liveState`), CSV export from `lib/report.ts`; `api/client.ts` is the only place that calls the backend; `lib/` holds the data hook, trip joins and formatting. The dev server proxies `/api` to :8000.
 - Routes are metro-office pairs: `office_to_metro` trips pick up at the route's *destination*. Use `pickup_point()` (`services/geo.py`) / `pickupFor()` (`frontend/src/lib/directory.ts`), never `route.pickup_*` directly.
 - `docs/`: `architecture.md`, `data-model.md`, `development.md`, `requirements.md`. Executable config beats these if they drift.
 

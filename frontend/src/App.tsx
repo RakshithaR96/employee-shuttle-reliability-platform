@@ -4,6 +4,7 @@ import { Sidebar, VIEWS, type ViewId } from "./components/Sidebar";
 import { ErrorBanner } from "./components/ui";
 import { loadDirectory } from "./lib/directory";
 import { useResource } from "./lib/useResource";
+import { AnalyticsView } from "./views/AnalyticsView";
 import { DriverView } from "./views/DriverView";
 import { EmployeeView } from "./views/EmployeeView";
 import { HrDashboard } from "./views/HrDashboard";
@@ -32,6 +33,7 @@ function App() {
         {directory.data ? (
           <>
             {view === "hr" && <HrDashboard directory={directory.data} />}
+            {view === "analytics" && <AnalyticsView />}
             {view === "employee" && <EmployeeView directory={directory.data} />}
             {view === "driver" && <DriverView directory={directory.data} />}
           </>

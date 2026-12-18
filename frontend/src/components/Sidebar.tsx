@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 
 import pkg from "../../package.json";
-import { BoardIcon, MenuIcon, UserIcon, WheelIcon } from "./icons";
+import { BoardIcon, ChartIcon, MenuIcon, UserIcon, WheelIcon } from "./icons";
 
 export const VIEWS = [
   { id: "hr", label: "HR dashboard", icon: BoardIcon },
+  { id: "analytics", label: "Analytics", icon: ChartIcon },
   { id: "employee", label: "Employee", icon: UserIcon },
   { id: "driver", label: "Driver", icon: WheelIcon },
 ] as const;

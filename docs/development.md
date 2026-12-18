@@ -42,7 +42,20 @@ python scripts/seed_demo.py                  # targets http://localhost:8000
 python scripts/seed_demo.py --base-url URL   # another server
 ```
 
-It refuses to run if routes already exist. To start over, delete
+It refuses to run if routes already exist.
+
+For the analytics page, add past weeks of trips:
+
+```bash
+python scripts/simulate_history.py               # last 28 days, Sundays off
+python scripts/simulate_history.py --days 56 --seed 3
+```
+
+This plays each past trip through the real services (check-in, arrival,
+departure, reliability rules, rider reports) with past timestamps, using
+per-driver reliability profiles and one bad week on a route. It writes to
+the database directly, so run it from `backend/` with the same
+`DATABASE_URL` as the API. It runs only once per database. To start over, delete
 `backend/shuttle_dev.db` and run `alembic upgrade head`.
 
 ## Frontend

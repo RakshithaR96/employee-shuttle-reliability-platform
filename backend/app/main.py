@@ -59,10 +59,19 @@ app.include_router(incidents_router, prefix="/api")
 app.include_router(notifications_router, prefix="/api")
 
 
-@app.get("/")
-def root() -> dict[str, str]:
-    return {
-        "service": "employee-shuttle-reliability-platform",
-        "status": "running",
-        "version": app.version,
-    }
+if settings.FRONTEND_DIST:
+    # Demo image: the API also serves the built web app (see app/web.py).
+    from pathlib import Path
+
+    from app.web import mount_frontend
+
+    mount_frontend(app, Path(settings.FRONTEND_DIST))
+else:
+
+    @app.get("/")
+    def root() -> dict[str, str]:
+        return {
+            "service": "employee-shuttle-reliability-platform",
+            "status": "running",
+            "version": app.version,
+        }

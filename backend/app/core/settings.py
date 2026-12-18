@@ -1,6 +1,9 @@
 import os
 from zoneinfo import ZoneInfo
 
+# Built web app to serve from the API process (demo image); unset = API only.
+FRONTEND_DIST = os.getenv("FRONTEND_DIST") or None
+
 # Timezone that schedules' wall-clock departure times are expressed in.
 SERVICE_TIMEZONE = ZoneInfo(os.getenv("SERVICE_TIMEZONE", "Asia/Kolkata"))
 

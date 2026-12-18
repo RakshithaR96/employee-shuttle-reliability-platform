@@ -4,6 +4,12 @@ from zoneinfo import ZoneInfo
 # Timezone that schedules' wall-clock departure times are expressed in.
 SERVICE_TIMEZONE = ZoneInfo(os.getenv("SERVICE_TIMEZONE", "Asia/Kolkata"))
 
+# How often the app runs the reliability rules by itself; 0 turns it off
+# (then only POST /api/exceptions/evaluate runs them).
+RELIABILITY_CHECK_INTERVAL_SECONDS = float(
+    os.getenv("RELIABILITY_CHECK_INTERVAL_SECONDS", "60")
+)
+
 # Reliability rule thresholds, in minutes relative to the scheduled departure.
 # The per-schedule check-in threshold lives on Schedule; these apply globally.
 

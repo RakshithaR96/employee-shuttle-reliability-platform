@@ -71,9 +71,16 @@ there is at most one trip per schedule per day.
 
 Implemented in `backend/app/services/exceptions.py`. `POST
 /api/exceptions/evaluate` sweeps one service date (default: today in
-`SERVICE_TIMEZONE`) and returns only newly raised exceptions; run it every
-minute or so from a scheduler. Each rule fires at most once per trip and is
-stored as a `TripEvent`, so exceptions are part of the trip's audit trail.
+`SERVICE_TIMEZONE`) and returns only newly raised exceptions. Each rule fires
+at most once per trip and is stored as a `TripEvent`, so exceptions are part
+of the trip's audit trail.
+
+The app also runs the rules by itself: on startup it starts a background
+task (`services/scheduler.py`) that sweeps yesterday and today every
+`RELIABILITY_CHECK_INTERVAL_SECONDS` (default 60; 0 turns it off).
+Yesterday is included so late-evening trips still get a "trip not
+completed" alert after midnight. A failed sweep is logged and retried at
+the next interval.
 
 With D = scheduled departure:
 

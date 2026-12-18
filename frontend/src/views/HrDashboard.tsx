@@ -107,7 +107,8 @@ export function HrDashboard({ directory }: { directory: Directory }) {
         <div>
           <h1>Operations board</h1>
           <p className="muted small">
-            Live timers update every second · data refreshes every {REFRESH_MS / 1000}s
+            Reliability checks run automatically every minute · timers tick every second · data
+            refreshes every {REFRESH_MS / 1000}s
           </p>
         </div>
         <div className="toolbar-actions">
@@ -142,7 +143,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
               })
             }
           >
-            Run reliability checks
+            Check now
           </button>
         </div>
       </div>

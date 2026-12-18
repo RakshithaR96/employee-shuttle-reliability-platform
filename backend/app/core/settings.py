@@ -13,6 +13,9 @@ LATE_ARRIVAL_GRACE_MINUTES = int(os.getenv("LATE_ARRIVAL_GRACE_MINUTES", "2"))
 # No arrival by this long after the scheduled departure: the pickup is missed.
 MISSED_PICKUP_AFTER_MINUTES = int(os.getenv("MISSED_PICKUP_AFTER_MINUTES", "15"))
 
+# A late arrival this many minutes after departure is escalated to HR.
+SIGNIFICANT_DELAY_MINUTES = int(os.getenv("SIGNIFICANT_DELAY_MINUTES", "10"))
+
 # A departed trip not completed this long after departure is flagged.
 TRIP_COMPLETION_TIMEOUT_MINUTES = int(
     os.getenv("TRIP_COMPLETION_TIMEOUT_MINUTES", "120")

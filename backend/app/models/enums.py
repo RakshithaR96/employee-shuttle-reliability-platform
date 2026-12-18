@@ -52,6 +52,26 @@ EXCEPTION_EVENT_TYPES = frozenset(
 )
 
 
+class Audience(StrEnum):
+    HR = "hr"
+    EMPLOYEE = "employee"
+
+
+class NotificationKind(StrEnum):
+    # Employees
+    TRIP_CONFIRMED = "trip_confirmed"
+    CAB_ARRIVED = "cab_arrived"
+    DELAY = "delay"
+    TRIP_CANCELLED = "trip_cancelled"
+    PICKUP_MISSED = "pickup_missed"
+    # HR
+    DRIVER_NOT_CHECKED_IN = "driver_not_checked_in"
+    EARLY_DEPARTURE_ATTEMPT = "early_departure_attempt"
+    MISSED_PICKUP = "missed_pickup"
+    SIGNIFICANT_DELAY = "significant_delay"
+    TRIP_NOT_COMPLETED = "trip_not_completed"
+
+
 class Severity(StrEnum):
     WARNING = "warning"  # worth watching; may still resolve itself
     ALERT = "alert"  # needs HR attention

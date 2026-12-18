@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 
+import { DemoBanner, DemoWelcome, IS_DEMO } from "./components/Demo";
 import { Sidebar, VIEWS, type ViewId } from "./components/Sidebar";
 import { ErrorBanner } from "./components/ui";
 import { loadDirectory } from "./lib/directory";
@@ -29,6 +30,8 @@ function App() {
     <div className="app">
       <Sidebar current={view} />
       <main className="content">
+        {IS_DEMO && <DemoBanner />}
+        {IS_DEMO && <DemoWelcome />}
         <ErrorBanner message={directory.error} />
         {directory.data ? (
           <>

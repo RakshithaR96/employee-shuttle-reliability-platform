@@ -1336,3 +1336,60 @@ code {
   padding: 1px 5px;
   font-size: 0.85em;
 }
+
+/* ------------------------------------------------------------ demo */
+
+.demo-banner {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 0.82rem;
+  margin-bottom: 16px;
+}
+
+.welcome {
+  position: fixed;
+  z-index: 21;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: min(520px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  overflow-y: auto;
+  background: var(--card);
+  border-radius: 16px;
+  box-shadow: 0 16px 48px rgb(18 26 43 / 30%);
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.welcome h2 {
+  font-size: 1.25rem;
+  padding-right: 36px;
+}
+
+.welcome-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+}
+
+.tour {
+  margin: 0;
+  padding-left: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tour a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.welcome > button:last-child {
+  align-self: flex-start;
+}

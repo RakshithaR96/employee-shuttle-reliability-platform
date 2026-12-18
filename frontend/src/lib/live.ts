@@ -27,7 +27,7 @@ function instant(value: string | null): number | null {
   return Date.parse(/[zZ]|[+-]\d\d:\d\d$/.test(value) ? value : `${value}Z`);
 }
 
-/** "45s", "12m", "1h 05m". Never negative, like the UUT elapsed timers. */
+/** "45s", "12m", "1h 05m". Never negative, so a timer never runs backwards. */
 export function duration(ms: number): string {
   const total = Math.max(0, Math.floor(ms / 1000));
   if (total < 60) return `${total}s`;

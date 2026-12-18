@@ -5,6 +5,7 @@ from contextlib import asynccontextmanager, suppress
 from fastapi import FastAPI
 
 from app.api.health import router as health_router
+from app.api.routers.analytics import router as analytics_router
 from app.api.routers.cabs import router as cabs_router
 from app.api.routers.drivers import router as drivers_router
 from app.api.routers.employees import router as employees_router
@@ -45,6 +46,7 @@ app = FastAPI(
 )
 
 app.include_router(health_router, prefix="/api")
+app.include_router(analytics_router, prefix="/api")
 app.include_router(cabs_router, prefix="/api")
 app.include_router(drivers_router, prefix="/api")
 app.include_router(employees_router, prefix="/api")

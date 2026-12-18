@@ -325,3 +325,17 @@ def list_events(db: Session, trip_id: int) -> list[TripEvent]:
         .order_by(TripEvent.occurred_at, TripEvent.id)
     )
     return list(db.scalars(statement).all())
+
+
+def list_events_for_date(
+    db: Session, service_date: date, limit: int = 200
+) -> list[TripEvent]:
+    """Every trip event on one service date, newest first (the activity log)."""
+    statement = (
+        select(TripEvent)
+        .join(Trip, TripEvent.trip_id == Trip.id)
+        .where(Trip.service_date == service_date)
+        .order_by(TripEvent.occurred_at.desc(), TripEvent.id.desc())
+        .limit(limit)
+    )
+    return list(db.scalars(statement).all())

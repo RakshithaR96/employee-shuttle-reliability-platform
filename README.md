@@ -36,10 +36,15 @@ such as a cab arriving at a pickup point.
   geofence-verified arrival, departure window enforcement, completion,
   cancellation, and a per-trip event audit trail
   ([state machine](docs/architecture.md#trip-state-machine))
-- Automatic exception detection (`/api/exceptions`): missing check-in, late
-  arrival, missed pickup and trip not completed, plus early departure
-  attempts, in one HR feed filterable by date, severity and type
-  ([rules](docs/architecture.md#exception-detection))
+- Automatic exception detection (`/api/exceptions`): missing check-in,
+  delay, late arrival, missed pickup and trip not completed, plus early
+  departure attempts and rider reports, in one HR feed filterable by date,
+  severity and type ([rules](docs/architecture.md#exception-detection)).
+  The app runs the rules itself every minute in the background
+- Employee incident reports (`/api/trips/{id}/incidents`, `/api/incidents`):
+  riders report a problem with a trip (cab did not arrive, left early, late,
+  wrong cab, driver conduct, other); HR resolves it with a note and the
+  reporter is notified ([details](docs/architecture.md#incident-reports))
 - Employees API and route subscriptions (`/api/employees`,
   `/api/routes/{id}/subscribers`, `/api/employees/{id}/routes`)
 - In-app notifications (`/api/notifications`): riders hear about trip
@@ -56,9 +61,11 @@ such as a cab arriving at a pickup point.
     One click opens a trip drawer with its timeline and a cancel action
     ([screenshot](docs/screenshots/trip-drawer.png)). Alongside: a live
     activity log, the exceptions feed, the HR inbox, summary tiles, filters
-    and CSV export of the day's trips and exceptions
-  - **Employee:** today's shuttles on their routes as live slots, route
-    subscriptions and notifications
+    and CSV export of the day's trips and exceptions, plus a Reports tab to
+    resolve rider reports
+  - **Employee:** today's shuttles on their routes as live slots, "Report a
+    problem" on each shuttle, their reports, route subscriptions and
+    notifications
     ([screenshot](docs/screenshots/employee-view.png))
   - **Driver:** check in, arrive (one location reading, on tap), depart,
     complete and cancel, with the next step highlighted

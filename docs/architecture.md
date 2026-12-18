@@ -120,12 +120,30 @@ Employees receive notifications for the routes they subscribe to
 | `early_departure_attempt` | — | `early_departure_attempt` |
 | `late_arrival` | — | `significant_delay`, only when at least `SIGNIFICANT_DELAY_MINUTES` (default 10) late |
 | `trip_not_completed` | — | `trip_not_completed` |
+| `issue_reported` | — | `incident_reported` |
+| `incident_resolved` | `incident_resolved`, only to the employee who reported it | — |
 
 API: `GET /api/notifications/hr`, `GET /api/notifications/employees/{id}`
 (both newest first, `?unread=true` to filter) and
 `POST /api/notifications/{id}/read`.
 
 Planned next: email/push delivery and delivery-success tracking.
+
+## Incident reports
+
+Implemented in `backend/app/services/incidents.py`. A rider of a trip's
+route (an employee subscribed to it) reports a problem with
+`POST /api/trips/{id}/incidents`: a category (`cab_did_not_arrive`,
+`cab_left_early`, `cab_late`, `wrong_cab`, `driver_conduct`, `other`) and an
+optional description of up to 500 characters. Each employee can report each
+category once per trip; others get 403, repeats 409.
+
+Reporting records an `issue_reported` trip event, so the report shows in the
+trip's timeline, in the HR exceptions feed (as a warning) and, through
+notifications, in the HR inbox. `POST /api/incidents/{id}/resolve` closes it
+with an optional note and records `incident_resolved`, which notifies only
+the employee who reported it. `GET /api/incidents` lists reports, newest
+first, filterable by `service_date`, `status`, `employee_id` and `trip_id`.
 
 ## Key design decision: event-based GPS
 

@@ -1,0 +1,12 @@
+# Render Blueprint for the public demo (branch: demo).
+# Render: New > Blueprint > pick this repo; it reads this file.
+services:
+  - type: web
+    name: shuttle-reliability-demo
+    runtime: docker
+    plan: free
+    branch: demo
+    dockerfilePath: ./Dockerfile.demo
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true

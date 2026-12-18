@@ -14,7 +14,6 @@ continuous tracking.
 """
 
 import json
-from dataclasses import dataclass
 from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import select
@@ -23,11 +22,11 @@ from sqlalchemy.orm import Session
 
 from app.core.settings import SERVICE_TIMEZONE
 from app.models.cab import Cab
-from app.models.enums import EventType, TripDirection, TripStatus
+from app.models.enums import EventType, TripStatus
 from app.models.route import Route
 from app.models.schedule import Schedule
 from app.models.trip import Trip, TripEvent
-from app.services.geo import distance_meters
+from app.services.geo import distance_meters, pickup_point
 from app.services.notifications import notify
 
 
@@ -66,14 +65,6 @@ class PassengerCountError(TripError):
 CANCELLABLE = {TripStatus.SCHEDULED, TripStatus.DRIVER_CHECKED_IN, TripStatus.ARRIVED}
 
 
-@dataclass(frozen=True)
-class PickupPoint:
-    name: str
-    latitude: float
-    longitude: float
-    radius_meters: int
-
-
 # ---------------------------------------------------------------- helpers
 
 
@@ -88,23 +79,6 @@ def _schedule_for(db: Session, trip: Trip) -> Schedule:
     schedule = db.get(Schedule, trip.schedule_id)
     assert schedule is not None  # enforced by the foreign key
     return schedule
-
-
-def pickup_point(route: Route, direction: str) -> PickupPoint:
-    """Where the cab picks people up for this direction of travel."""
-    if direction == TripDirection.OFFICE_TO_METRO:
-        return PickupPoint(
-            route.destination_name,
-            route.destination_latitude,
-            route.destination_longitude,
-            route.geofence_radius_meters,
-        )
-    return PickupPoint(
-        route.pickup_name,
-        route.pickup_latitude,
-        route.pickup_longitude,
-        route.geofence_radius_meters,
-    )
 
 
 def scheduled_departure_at(schedule: Schedule, service_date: date) -> datetime:

@@ -293,3 +293,21 @@ def test_mark_read_and_unread_filter(
 def test_unknown_ids_are_404(client: TestClient) -> None:
     assert client.get("/api/notifications/employees/999").status_code == 404
     assert client.post("/api/notifications/999/read").status_code == 404
+
+
+def test_office_to_metro_trip_names_the_office_pickup(
+    client: TestClient, clock: Clock
+) -> None:
+    schedule_id = _create_schedule(client, direction="office_to_metro")
+    route_id = client.get(f"/api/schedules/{schedule_id}").json()["route_id"]
+    trip_id = client.post(
+        "/api/trips", json={"schedule_id": schedule_id, "service_date": SERVICE_DATE}
+    ).json()["id"]
+    rider = _employee(client, "E9")
+    client.post(f"/api/routes/{route_id}/subscribers", json={"employee_id": rider})
+
+    client.post(f"/api/trips/{trip_id}/check-in")
+
+    assert inbox(client, rider)[0]["message"] == (
+        "Your 08:30 shuttle from Office is confirmed: the driver has checked in."
+    )

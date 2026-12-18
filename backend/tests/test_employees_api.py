@@ -100,3 +100,18 @@ def test_unsubscribing_when_not_subscribed_is_404(client: TestClient) -> None:
     response = client.delete(f"/api/routes/{route_id}/subscribers/{employee_id}")
 
     assert response.status_code == 404
+
+
+def test_employee_routes_lists_subscriptions(client: TestClient) -> None:
+    first, second = _route(client), _route(client)
+    _route(client)  # not subscribed
+    employee_id = _employee(client)
+    for route_id in (second, first):
+        client.post(
+            f"/api/routes/{route_id}/subscribers", json={"employee_id": employee_id}
+        )
+
+    routes = client.get(f"/api/employees/{employee_id}/routes").json()
+
+    assert [r["id"] for r in routes] == [first, second]
+    assert client.get("/api/employees/999/routes").status_code == 404

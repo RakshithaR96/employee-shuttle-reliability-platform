@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+
+import { useDialog } from "../lib/useDialog";
 
 import { CloseIcon } from "./icons";
 
@@ -38,10 +40,23 @@ export function DemoWelcome() {
   }
 
   if (!open) return null;
+  return <WelcomeDialog onClose={close} />;
+}
+
+function WelcomeDialog({ onClose: close }: { onClose: () => void }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useDialog(ref, close);
   return (
     <>
       <div className="scrim" onClick={close} aria-hidden />
-      <div className="welcome" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+      <div
+        ref={ref}
+        tabIndex={-1}
+        className="welcome"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="welcome-title"
+      >
         <button className="icon-button welcome-close" onClick={close} aria-label="Close">
           <CloseIcon />
         </button>

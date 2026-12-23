@@ -1,6 +1,7 @@
 # Employee Shuttle Reliability Platform
 
 [![CI](https://github.com/RakshithaR96/employee-shuttle-reliability-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/RakshithaR96/employee-shuttle-reliability-platform/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A privacy-first platform for office shuttles. Drivers record a few key
 events; the system spots late cabs and missed pickups by itself, keeps
@@ -202,6 +203,10 @@ docs/             # requirements, architecture, data model, development guide
 - [System architecture](docs/architecture.md): rules, notifications, analytics definitions
 - [Data model](docs/data-model.md)
 - [Development guide](docs/development.md)
+
+## License
+
+[MIT](LICENSE)
 
 ## Author
 

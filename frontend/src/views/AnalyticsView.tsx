@@ -276,7 +276,14 @@ function GroupTable({ title, groups }: { title: string; groups: GroupMetrics[] }
                     const st = c.targeted ? status(c.targeted, g[c.key] as number | null) : null;
                     return (
                       <td key={c.key} className="mono">
-                        {st && <span className={`dot-status status-${st}`} title={STATUS_TEXT[st]} aria-label={STATUS_TEXT[st]} />}
+                        {st && (
+                          <span
+                            className={`dot-status status-${st}`}
+                            role="img"
+                            title={STATUS_TEXT[st]}
+                            aria-label={STATUS_TEXT[st]}
+                          />
+                        )}
                         {c.format(g)}
                       </td>
                     );

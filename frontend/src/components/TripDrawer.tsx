@@ -1,10 +1,11 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 
 import { api } from "../api/client";
 import type { Incident, TripException } from "../api/types";
 import { type TripRow, pickupFor } from "../lib/directory";
 import { DIRECTION_LABEL, STATUS_LABEL, clock, humanize, scheduleTime } from "../lib/format";
 import { liveState, minutesLate } from "../lib/live";
+import { useDialog } from "../lib/useDialog";
 import { CloseIcon } from "./icons";
 import { IncidentList } from "./Incidents";
 import { TripTimeline } from "./TripTimeline";
@@ -30,11 +31,8 @@ export function TripDrawer({ row, now, exceptions, incidents, onClose, onChanged
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const ref = useRef<HTMLElement>(null);
+  useDialog(ref, onClose);
 
   async function cancel() {
     setError(null);
@@ -62,7 +60,7 @@ export function TripDrawer({ row, now, exceptions, incidents, onClose, onChanged
   return (
     <>
       <div className="scrim" onClick={onClose} aria-hidden />
-      <aside className="drawer" role="dialog" aria-modal="true" aria-label={`Trip at ${scheduleTime(schedule.scheduled_departure)}`}>
+      <aside ref={ref} tabIndex={-1} className="drawer" role="dialog" aria-modal="true" aria-label={`Trip at ${scheduleTime(schedule.scheduled_departure)}`}>
         <header className="drawer-head">
           <div>
             <span className="muted small">

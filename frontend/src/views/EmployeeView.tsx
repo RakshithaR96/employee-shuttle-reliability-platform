@@ -140,7 +140,7 @@ function EmployeeHome({ employee, directory }: { employee: Employee; directory: 
             </ul>
             {otherRoutes.length > 0 && (
               <div className="inline-form">
-                <select value={toAdd} onChange={(e) => setToAdd(e.target.value)}>
+                <select aria-label="Route to subscribe to" value={toAdd} onChange={(e) => setToAdd(e.target.value)}>
                   <option value="">Add a route…</option>
                   {otherRoutes.map((r) => (
                     <option key={r.id} value={r.id}>

@@ -1,9 +1,10 @@
-import { useEffect, useState } from "react";
+import { useRef, useState } from "react";
 
 import { api } from "../api/client";
 import type { Incident, IncidentCategory } from "../api/types";
 import type { TripRow } from "../lib/directory";
 import { CATEGORY_LABEL, clock, scheduleTime } from "../lib/format";
+import { useDialog } from "../lib/useDialog";
 import { CloseIcon } from "./icons";
 import { Empty, ErrorBanner } from "./ui";
 
@@ -52,7 +53,7 @@ export function IncidentList({
   return (
     <>
       <ErrorBanner message={error} onClose={() => setError(null)} />
-      <ul className="feed">
+      <ul className="feed" tabIndex={0} aria-label="Rider reports">
         {incidents.map((i) => (
           <li key={i.id} className={i.status === "open" ? "unread" : "read"}>
             <div className="feed-meta">
@@ -121,11 +122,8 @@ export function ReportDialog({
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose]);
+  const ref = useRef<HTMLFormElement>(null);
+  useDialog(ref, onClose);
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -144,7 +142,7 @@ export function ReportDialog({
   return (
     <>
       <div className="scrim" onClick={onClose} aria-hidden />
-      <form className="drawer" role="dialog" aria-modal="true" aria-label="Report a problem" onSubmit={submit}>
+      <form ref={ref} tabIndex={-1} className="drawer" role="dialog" aria-modal="true" aria-label="Report a problem" onSubmit={submit}>
         <header className="drawer-head">
           <div>
             <span className="muted small">Report a problem</span>

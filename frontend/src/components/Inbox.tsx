@@ -54,7 +54,7 @@ export function Inbox({ title = "Notifications", notifications, onChange, embedd
       ) : shown.length === 0 ? (
         <Empty>{unreadOnly ? "Nothing unread." : "No notifications yet."}</Empty>
       ) : (
-        <ul className="feed">
+        <ul className="feed" tabIndex={0} aria-label="Notifications">
           {shown.map((n) => (
             <li key={n.id} className={n.read_at ? "read" : "unread"}>
               <div className="feed-meta">

@@ -17,13 +17,13 @@
   --radius: 14px;
 
   /* Trip state tones, shared by slots, badges, tiles and the activity log. */
-  --idle: #64748b;
+  --idle: #536175;
   --idle-bg: #eef1f6;
   --info: #2f5bea;
   --info-bg: #e8eeff;
-  --active: #0e7c86;
+  --active: #0b6d76;
   --active-bg: #e0f5f6;
-  --ok: #157f4f;
+  --ok: #11703f;
   --ok-bg: #e4f5ec;
   --warn: #a15c00;
   --warn-bg: #fff2d9;
@@ -257,7 +257,7 @@ p {
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
   gap: 18px;
   align-items: start;
 }
@@ -462,7 +462,7 @@ input[type="number"] {
 
 .tabs-inline {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   border-bottom: 1px solid var(--line);
   margin: -4px -4px 0;
 }
@@ -473,8 +473,8 @@ input[type="number"] {
   border-bottom: 2px solid transparent;
   border-radius: 0;
   color: var(--muted);
-  padding: 8px 10px;
-  font-size: 0.88rem;
+  padding: 8px 6px;
+  font-size: 0.85rem;
 }
 
 .tabs-inline button[aria-selected="true"] {
@@ -1155,8 +1155,10 @@ textarea {
   background: var(--info-bg);
 }
 
+/* Wrap rather than clip when counts make the tabs wider than the panel. */
 .tabs-inline {
-  overflow-x: auto;
+  flex-wrap: wrap;
+  row-gap: 0;
 }
 
 .tabs-inline button {
@@ -1392,4 +1394,11 @@ code {
 
 .welcome > button:last-child {
   align-self: flex-start;
+}
+
+.feed:focus-visible,
+.activity:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
 }

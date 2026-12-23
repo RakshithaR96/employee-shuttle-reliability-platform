@@ -297,7 +297,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
         <section className="panel side">
           <div className="tabs-inline" role="tablist">
             <button role="tab" aria-selected={side === "activity"} onClick={() => setSide("activity")}>
-              Activity log
+              Activity
             </button>
             <button role="tab" aria-selected={side === "exceptions"} onClick={() => setSide("exceptions")}>
               Exceptions <Count value={allExceptions.length} tone="neutral" />
@@ -306,7 +306,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
               Reports <Count value={openIncidents} />
             </button>
             <button role="tab" aria-selected={side === "inbox"} onClick={() => setSide("inbox")}>
-              HR inbox <Count value={unread} />
+              Inbox <Count value={unread} />
             </button>
           </div>
 
@@ -333,7 +333,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
               {shownExceptions.length === 0 ? (
                 <Empty>No exceptions for this date.</Empty>
               ) : (
-                <ul className="feed">
+                <ul className="feed" tabIndex={0} aria-label="Exceptions">
                   {shownExceptions.map((e) => (
                     <li key={e.id}>
                       <div className="feed-meta">

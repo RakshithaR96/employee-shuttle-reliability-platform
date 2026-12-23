@@ -297,7 +297,7 @@ export function HrDashboard({ directory }: { directory: Directory }) {
         <section className="panel side">
           <div className="tabs-inline" role="tablist">
             <button role="tab" aria-selected={side === "activity"} onClick={() => setSide("activity")}>
-              Activity log
+              Activity
             </button>
             <button role="tab" aria-selected={side === "exceptions"} onClick={() => setSide("exceptions")}>
               Exceptions <Count value={allExceptions.length} tone="neutral" />

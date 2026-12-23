@@ -257,7 +257,7 @@ p {
 
 .columns {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(320px, 380px);
+  grid-template-columns: minmax(0, 1fr) minmax(320px, 400px);
   gap: 18px;
   align-items: start;
 }
@@ -462,7 +462,7 @@ input[type="number"] {
 
 .tabs-inline {
   display: flex;
-  gap: 4px;
+  gap: 2px;
   border-bottom: 1px solid var(--line);
   margin: -4px -4px 0;
 }
@@ -473,8 +473,8 @@ input[type="number"] {
   border-bottom: 2px solid transparent;
   border-radius: 0;
   color: var(--muted);
-  padding: 8px 8px;
-  font-size: 0.86rem;
+  padding: 8px 6px;
+  font-size: 0.85rem;
 }
 
 .tabs-inline button[aria-selected="true"] {
@@ -1155,8 +1155,10 @@ textarea {
   background: var(--info-bg);
 }
 
+/* Wrap rather than clip when counts make the tabs wider than the panel. */
 .tabs-inline {
-  overflow-x: auto;
+  flex-wrap: wrap;
+  row-gap: 0;
 }
 
 .tabs-inline button {

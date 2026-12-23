@@ -16,9 +16,11 @@ Office shuttles fail in quiet ways: a cab leaves the metro station two
 minutes early, a driver never shows up, a delay nobody hears about. HR finds
 out days later from complaints, with no record of what actually happened.
 
-The usual fix is continuous GPS tracking of drivers. That is invasive,
-expensive to run, and still does not answer the question HR asks: *did the
-cab do what it was supposed to, when it was supposed to?*
+The usual fix is continuous GPS tracking of drivers. That is invasive: it
+needs a tracker or an always-on app in every cab and builds a record of
+where each driver goes all day. And a stream of coordinates still does not
+answer the question HR asks: *did the cab do what it was supposed to, when
+it was supposed to?*
 
 ## The approach: verify events, don't track people
 

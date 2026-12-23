@@ -8,6 +8,10 @@ events; the system spots late cabs and missed pickups by itself, keeps
 employees and HR informed, and turns the history into reliability analytics.
 **There is no live GPS tracking.**
 
+**▶ Live demo: [shuttle-reliability-demo.onrender.com](https://shuttle-reliability-demo.onrender.com)**
+(sample data, shared by everyone with the link; if nobody has used it for a
+while, the first load takes about a minute while the free server wakes up)
+
 ![HR operations board](docs/screenshots/hr-dashboard.png)
 
 ## The problem

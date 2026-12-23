@@ -40,6 +40,16 @@ export const DIRECTION_LABEL: Record<Direction, string> = {
   office_to_metro: "Office → Metro",
 };
 
+/** 0.4 -> "under a minute", 12.3 -> "12 min", 826.9 -> "13 h 47 min". */
+export function minutesText(value: number): string {
+  const total = Math.round(Math.abs(value));
+  if (Math.abs(value) < 1) return "under a minute";
+  if (total < 60) return `${total} min`;
+  const hours = Math.floor(total / 60);
+  const minutes = total % 60;
+  return minutes ? `${hours} h ${minutes} min` : `${hours} h`;
+}
+
 /** "early_departure_attempt" -> "Early departure attempt". */
 export function humanize(value: string): string {
   const text = value.replaceAll("_", " ");

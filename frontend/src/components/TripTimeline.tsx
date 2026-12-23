@@ -1,23 +1,25 @@
 import { api } from "../api/client";
 import type { TripEvent } from "../api/types";
-import { clock, humanize } from "../lib/format";
+import { clock, humanize, minutesText } from "../lib/format";
 import { useResource } from "../lib/useResource";
 
 function describe(event: TripEvent): string | null {
   const d = event.details ?? {};
   const parts: string[] = [];
   if (typeof d.distance_meters === "number") parts.push(`${Math.round(d.distance_meters)} m from pickup`);
-  if (typeof d.minutes_late === "number") parts.push(`${d.minutes_late} min late`);
+  if (typeof d.minutes_late === "number") parts.push(`${minutesText(d.minutes_late)} late`);
   // Signed offsets from the scheduled departure (negative = after it).
   const before = d.minutes_before_departure;
   if (typeof before === "number")
-    parts.push(before >= 0 ? `${before} min before departure` : `${-before} min after departure`);
+    parts.push(before >= 0 ? `${minutesText(before)} before departure` : `${minutesText(before)} after departure`);
   const after = d.minutes_after_schedule;
   if (typeof after === "number")
-    parts.push(after >= 0 ? `${after} min after schedule` : `${-after} min before schedule`);
+    parts.push(after >= 0 ? `${minutesText(after)} after schedule` : `${minutesText(after)} before schedule`);
   if (typeof d.minutes_after_departure === "number")
-    parts.push(`${d.minutes_after_departure} min after departure`);
-  if (typeof d.minutes_to_departure === "number") parts.push(`${d.minutes_to_departure} min to departure`);
+    parts.push(`${minutesText(d.minutes_after_departure)} after departure`);
+  if (typeof d.minutes_to_departure === "number") parts.push(`${minutesText(d.minutes_to_departure)} to departure`);
+  if (typeof d.minutes_since_departure === "number")
+    parts.push(`${minutesText(d.minutes_since_departure)} since departure`);
   if (typeof d.reason === "string") parts.push(d.reason);
   if (typeof d.category === "string") parts.push(humanize(d.category));
   if (typeof d.description === "string") parts.push(`“${d.description}”`);

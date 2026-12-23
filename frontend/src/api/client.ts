@@ -13,6 +13,8 @@ import type {
   TripException,
 } from "./types";
 
+const UNREACHABLE = "Can't reach the server right now. Check that the backend is running, then try again.";
+
 export class ApiError extends Error {
   readonly status: number;
 
@@ -42,11 +44,23 @@ async function request<T>(method: string, path: string, body?: unknown) {
       body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
-    throw new ApiError(0, "Cannot reach the API. Is the backend running?");
+    throw new ApiError(0, UNREACHABLE);
   }
   const text = await response.text();
-  const data: unknown = text ? JSON.parse(text) : null;
-  if (!response.ok) throw new ApiError(response.status, errorMessage(response.status, data));
+  let data: unknown = null;
+  try {
+    data = text ? JSON.parse(text) : null;
+  } catch {
+    // Not JSON: a proxy or gateway answered instead of the API.
+    if (response.status >= 500) throw new ApiError(response.status, UNREACHABLE);
+    throw new ApiError(response.status, `Unexpected response (${response.status}).`);
+  }
+  if (!response.ok) {
+    // The dev proxy and hosting gateways answer 5xx without a JSON body when
+    // the API itself is down.
+    const unreachable = response.status >= 502 || (response.status === 500 && data === null);
+    throw new ApiError(response.status, unreachable ? UNREACHABLE : errorMessage(response.status, data));
+  }
   return data as T;
 }
 

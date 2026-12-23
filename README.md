@@ -16,11 +16,13 @@ Office shuttles fail in quiet ways: a cab leaves the metro station two
 minutes early, a driver never shows up, a delay nobody hears about. HR finds
 out days later from complaints, with no record of what actually happened.
 
-The usual fix is continuous GPS tracking of drivers. That is invasive: it
-needs a tracker or an always-on app in every cab and builds a record of
-where each driver goes all day. And a stream of coordinates still does not
-answer the question HR asks: *did the cab do what it was supposed to, when
-it was supposed to?*
+Today the common workaround is a WhatsApp group where drivers share their
+live location. It shares each driver's whereabouts with everyone in the
+group, depends on someone watching the map, raises no alert when a cab is
+late or leaves early, and leaves no record once the sharing ends. Dedicated
+GPS tracking keeps the record but goes further on privacy: an all-day trail
+of where each driver goes. Neither answers the question HR actually asks:
+*did the cab do what it was supposed to, when it was supposed to?*
 
 ## The approach: verify events, don't track people
 

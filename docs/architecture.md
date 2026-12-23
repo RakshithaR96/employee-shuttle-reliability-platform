@@ -2,6 +2,13 @@
 
 ## Logical architecture
 
+The target design. Built so far: the FastAPI trip, schedule, event,
+notification (in-app), incident and analytics APIs, the background
+reliability job, and one web app with HR, analytics, employee and driver
+views. **Planned, not built yet:** authentication and role-based access,
+the AI services, and external notification providers (email, Teams, push).
+The README has a diagram of what runs today.
+
 ```text
                          +-----------------------+
                          |     HR Web Dashboard  |

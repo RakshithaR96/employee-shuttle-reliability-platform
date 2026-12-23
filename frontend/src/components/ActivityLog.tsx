@@ -34,7 +34,7 @@ export function ActivityLog({
   const byTrip = new Map(rows.map((r) => [r.trip.id, r]));
 
   return (
-    <ol className="activity">
+    <ol className="activity" tabIndex={0} aria-label="Activity log">
       {events.map((event) => {
         const row = byTrip.get(event.trip_id);
         return (

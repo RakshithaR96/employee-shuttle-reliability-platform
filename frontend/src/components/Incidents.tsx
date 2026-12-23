@@ -12,7 +12,7 @@ function tripLabel(incident: Incident, rows: TripRow[]): string {
   const row = rows.find((r) => r.trip.id === incident.trip_id);
   return row
     ? `${scheduleTime(row.schedule.scheduled_departure)} ${row.route.name}`
-    : `Trip #${incident.trip_id} · ${incident.service_date}`;
+    : `Shuttle on ${new Date(`${incident.service_date}T00:00:00`).toLocaleDateString("en-GB", { day: "numeric", month: "short" })}`;
 }
 
 /** Incident reports; HR can resolve open ones with a note. */

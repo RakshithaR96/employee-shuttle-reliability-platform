@@ -1,6 +1,7 @@
 # Employee Shuttle Reliability Platform
 
 [![CI](https://github.com/RakshithaR96/employee-shuttle-reliability-platform/actions/workflows/ci.yml/badge.svg)](https://github.com/RakshithaR96/employee-shuttle-reliability-platform/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
 A privacy-first platform for office shuttles. Drivers record a few key
 events; the system spots late cabs and missed pickups by itself, keeps
@@ -15,9 +16,11 @@ Office shuttles fail in quiet ways: a cab leaves the metro station two
 minutes early, a driver never shows up, a delay nobody hears about. HR finds
 out days later from complaints, with no record of what actually happened.
 
-The usual fix is continuous GPS tracking of drivers. That is invasive,
-expensive to run, and still does not answer the question HR asks: *did the
-cab do what it was supposed to, when it was supposed to?*
+The usual fix is continuous GPS tracking of drivers. That is invasive: it
+needs a tracker or an always-on app in every cab and builds a record of
+where each driver goes all day. And a stream of coordinates still does not
+answer the question HR asks: *did the cab do what it was supposed to, when
+it was supposed to?*
 
 ## The approach: verify events, don't track people
 
@@ -202,6 +205,10 @@ docs/             # requirements, architecture, data model, development guide
 - [System architecture](docs/architecture.md): rules, notifications, analytics definitions
 - [Data model](docs/data-model.md)
 - [Development guide](docs/development.md)
+
+## License
+
+[MIT](LICENSE)
 
 ## Author
 

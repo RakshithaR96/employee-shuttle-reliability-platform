@@ -40,7 +40,7 @@ async def lifespan(_: FastAPI) -> AsyncIterator[None]:
 # created at startup.
 app = FastAPI(
     title="Employee Shuttle Reliability Platform API",
-    version="0.2.0",
+    version="1.0.0",
     description="Privacy-preserving shuttle scheduling and reliability platform.",
     lifespan=lifespan,
 )
